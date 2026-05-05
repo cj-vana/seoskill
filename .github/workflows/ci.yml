@@ -68,7 +68,7 @@ jobs:
           readme = Path('README.md').read_text()
           assert 'scripts/install.sh' in readme
           assert 'scripts/validate.sh' in readme
-          assert 'cjvana/seoskill' in readme
+          assert 'cj-vana/seoskill' in readme
           assert 'does not promise rankings' in readme
           PY
           test ! -e .seo-aeo

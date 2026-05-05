@@ -47,7 +47,7 @@ require_text ".claude/skills/seo-aeo/SKILL.md" "sensitive analytics or commercia
 require_text ".claude/skills/seo-aeo/SKILL.md" ".seo-aeo/runs"
 require_text "README.md" "scripts/install.sh"
 require_text "README.md" "scripts/validate.sh"
-require_text "README.md" "cjvana/seoskill"
+require_text "README.md" "cj-vana/seoskill"
 require_text "README.md" "does not promise rankings"
 require_text "CONTRIBUTING.md" "Do not include secrets"
 require_text "SECURITY.md" "private vulnerability reporting"

@@ -1,6 +1,6 @@
 # Support
 
-Use GitHub issues for reproducible bugs, documentation gaps, install problems, and feature requests when `cjvana/seoskill` is available publicly.
+Use GitHub issues for reproducible bugs, documentation gaps, install problems, and feature requests when `cj-vana/seoskill` is available publicly.
 
 Before opening an issue:
 

@@ -12,7 +12,7 @@ Prepare the existing `seo-aeo` Claude Code skill repository for local user-level
 - **Docs and community health:** Add MIT license, README, CONTRIBUTING, SECURITY, SUPPORT, CODE_OF_CONDUCT, PR template, issue templates, and public usage/security warnings. Research refs: ITEM-stack-10, ITEM-architecture-8, ITEM-pitfalls-10.
 - **Public data policy:** Ship minimal examples and synthetic fixtures only. Warn about sensitive analytics/search exports in README and issue templates, while preserving current profiler sample-row behavior. Research refs: ITEM-pitfalls-4, ITEM-pitfalls-11.
 - **No release artifact:** Do not create a zip/tar release artifact for v1. User decision.
-- **Network-visible actions:** Prepare for `cjvana/seoskill`, but stop before creating/pushing a public GitHub repo unless separately approved. Project constraint.
+- **Network-visible actions:** Prepare for `cj-vana/seoskill`, but stop before creating/pushing a public GitHub repo unless separately approved. Project constraint.
 
 ## Implementation Steps
 
@@ -142,7 +142,7 @@ Prepare the existing `seo-aeo` Claude Code skill repository for local user-level
 - Existing examples and eval checklist
 - MIT license wording requirements
 **Implementation plan:**
-1. Write README for `cjvana/seoskill` covering what the skill does, safety model, install, validate, usage modes, helper scripts, data privacy, and no-guarantee SEO/AEO caveats.
+1. Write README for `cj-vana/seoskill` covering what the skill does, safety model, install, validate, usage modes, helper scripts, data privacy, and no-guarantee SEO/AEO caveats.
 2. Add MIT license with appropriate copyright holder/year.
 3. Add CONTRIBUTING with setup, validation, tests, docs expectations, no real private analytics exports in issues/tests, and review expectations.
 4. Add SECURITY and SUPPORT using GitHub-first reporting language and warning against posting secrets/private exports publicly.
@@ -156,7 +156,7 @@ Prepare the existing `seo-aeo` Claude Code skill repository for local user-level
 **State/data changes:**
 - Adds public docs/community files.
 **Edge cases:**
-- Docs should not claim GitHub repo exists beyond `cjvana/seoskill` identity if no remote push has happened yet.
+- Docs should not claim GitHub repo exists beyond `cj-vana/seoskill` identity if no remote push has happened yet.
 - License/content filter issues may require Bash heredoc fallback if Write is blocked.
 - Code of conduct/security templates must be concise and project-appropriate.
 **Acceptance criteria:**
@@ -203,7 +203,7 @@ PY`
 6. Ensure CI references `scripts/validate.sh` so local and CI checks stay aligned.
 7. Avoid secrets, live crawls, paid SEO tools, or public network audits in CI.
 **Contracts and interfaces:**
-- CI is GitHub Actions for public repo `cjvana/seoskill`.
+- CI is GitHub Actions for public repo `cj-vana/seoskill`.
 - CI may install validation tools but must not run external SEO crawls or `external_tools.mjs run --execute`.
 - CI must use `CLAUDE_SKILLS_DIR` temp override for installer tests.
 **State/data changes:**

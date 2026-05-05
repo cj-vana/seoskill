@@ -63,7 +63,7 @@ Issue templates may allow attachments, but docs should still warn users to avoid
 Do not build a release zip/tar artifact in v1. Use direct clone/manual copy and installer scripts.
 
 ### Public repo identity
-Use `cjvana/seoskill` as the public-facing repository identity in docs.
+Use `cj-vana/seoskill` as the public-facing repository identity in docs.
 
 ### Support and security
 Use GitHub-first support: GitHub issues/discussions-style guidance for support and GitHub private vulnerability reporting/security advisory guidance for security reports.

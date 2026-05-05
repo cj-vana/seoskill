@@ -116,7 +116,7 @@ The installed user-level skill is copied from `.claude/skills/seo-aeo/`; treat t
 
 ## Public repository identity
 
-This project is prepared for `cjvana/seoskill`. Creating the GitHub repository, pushing commits, tagging releases, or publishing artifacts are separate network-visible actions and are not performed by the local install scripts.
+This project is prepared for `cj-vana/seoskill`. Creating the GitHub repository, pushing commits, tagging releases, or publishing artifacts are separate network-visible actions and are not performed by the local install scripts.
 
 ## License
 

@@ -8,7 +8,7 @@ Make the repository understandable, safe, and ready for public GitHub users and 
 - Workflow files document the evidence-first behavior, CSV profiling, AEO/llms.txt handling, content drafting constraints, and implementation handoffs.
 - Step 2 added real install, uninstall, and validation scripts, so public docs can reference runnable commands.
 - No `.github/` directory or public repository docs currently exist.
-- Public identity should be `cjvana/seoskill`, but this step must not create or push a GitHub repository.
+- Public identity should be `cj-vana/seoskill`, but this step must not create or push a GitHub repository.
 
 ## Files to Change
 - `README.md` — public overview, install, validation, usage, safety/privacy model, helper scripts, and contribution pointers.
@@ -26,7 +26,7 @@ Make the repository understandable, safe, and ready for public GitHub users and 
 ## Ordered Implementation Checklist
 1. Create `.github/ISSUE_TEMPLATE/`.
 2. Write README using only actual repository commands and current skill behavior.
-3. Add MIT license with the public `cjvana` holder identity.
+3. Add MIT license with the public `cj-vana` holder identity.
 4. Add contributor, security, support, and code of conduct files with concise GitHub-first guidance.
 5. Add issue and PR templates with repeated warnings not to post secrets, raw analytics/search exports, customer data, or credentials.
 6. Verify public docs reference `scripts/install.sh`, `scripts/validate.sh`, user-level install behavior, and privacy/safety constraints accurately.

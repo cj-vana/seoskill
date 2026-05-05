@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Use GitHub private vulnerability reporting or a GitHub security advisory for `cjvana/seoskill` when the public repository is available.
+Use GitHub private vulnerability reporting or a GitHub security advisory for `cj-vana/seoskill` when the public repository is available.
 
 Do not disclose vulnerabilities publicly until they have been reviewed and fixed.
 
