@@ -2,51 +2,38 @@
   "verdict": "APPROVED",
   "blocking_issues": 0,
   "reviewed_files": [
-    "/Users/cjvana/Documents/GitHub/seoskill/.forge/PLAN.md",
     "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-2-plan.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/manifest.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/evidence.json.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/seo-audit-report.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/technical-issue.csv.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/opportunity.csv.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/content-brief.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/content-draft.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/llms.txt.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/templates/implementation-handoff.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/audit.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/technical-seo.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/csv-opportunity.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/aeo-llms.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/content-engine.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/implementation.md"
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/install.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/uninstall.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/validate.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_install_scripts.py"
   ],
   "diff_basis": "provided_list",
-  "plan_section": "Step 2: Define artifact, evidence, and reporting templates",
+  "plan_section": "Step 2: Add install, uninstall, and validation automation",
   "dimensions": {
     "plan_alignment": {
       "score": "PASS",
-      "notes": "Implements the Step 2 template contracts and updates every workflow to reference concrete templates. The additional implementation handoff template is consistent with the implementation workflow output needs."
+      "notes": "Staged changes implement the Step 2 plan: install, uninstall, validation automation, installer tests, and updated execution plan. The dry-run wording fix aligns with the prior review flag."
     },
     "correctness_safety": {
       "score": "PASS",
-      "notes": "Templates preserve analysis-first behavior, unknown-data handling, raw-value commit/share warnings, and guardrails against unsupported metrics or AEO ranking guarantees."
+      "notes": "Install and uninstall scripts use strict shell settings, quote paths, support CLAUDE_SKILLS_DIR, avoid mutation during dry-run, and scope removal/replacement to the exact seo-aeo target."
     },
     "code_quality": {
       "score": "PASS",
-      "notes": "Markdown templates are concise, readable, and use consistent sectioning and field naming."
+      "notes": "Shell scripts are readable and straightforward. Tests are concise and cover the key installer/uninstaller behaviors."
     },
     "completeness": {
       "score": "PASS",
-      "notes": "Required manifest, evidence, report, CSV queue, content brief, content draft, and llms.txt templates are present. Required CSV headers match the plan exactly, and the content draft includes QA and source/evidence gates."
+      "notes": "Acceptance criteria are covered: dry-run no-mutation messaging, temp install with SKILL.md, backup replacement behavior, uninstall behavior, spaces in paths, and canonical validation."
     },
     "patterns": {
       "score": "PASS",
-      "notes": "Follows the existing skill architecture and keeps artifacts under the planned .seo-aeo/runs/<id>/ structure."
+      "notes": "Scripts preserve .claude/skills/seo-aeo as the canonical source and use temporary CLAUDE_SKILLS_DIR paths for tests as planned."
     },
     "integration": {
       "score": "PASS",
-      "notes": "Workflow references point to existing template files and align with Step 1 workflow names and analysis-first side-effect rules."
+      "notes": "Imports, paths, script modes, executable bits, and validation commands integrate cleanly with the existing Python and Node helper tests."
     }
   },
   "flags": []

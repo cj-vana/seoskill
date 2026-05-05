@@ -1,57 +1,47 @@
-# Step 2 Execution Plan: Define artifact, evidence, and reporting templates
+# Step 2 Execution Plan: Add install, uninstall, and validation automation
 
 ## Goal
-Create reusable Markdown/JSON/CSV templates for manifests, evidence, reports, technical issue queues, opportunity queues, content briefs, content drafts, and `llms.txt`, then wire Step 1 workflows to reference them.
+Add safe local automation for validating the skill package and installing or uninstalling it from the user-level Claude skills directory.
 
 ## Current Code Observations
-- `SKILL.md` already defines `.seo-aeo/runs/<id>/` as the default artifact root and names reports, issue/opportunity CSVs, briefs, and logs.
-- Workflow files currently describe outputs generically but do not point to concrete template files.
-- The synthesis requires manifest and evidence contracts before issue scoring, and templates that force evidence, confidence, assumptions, verification, and unknown-data handling.
-- User decisions require full content draft support, no local redaction by default, core `llms.txt`, analysis-first target repo behavior, and warning before committing or sharing raw values.
+- The canonical skill source is `.claude/skills/seo-aeo/`, and `SKILL.md` is present.
+- Skill helper scripts live in `.claude/skills/seo-aeo/scripts/` and are currently runnable directly with Python or Node.
+- There was no top-level `scripts/` directory before this step, so install automation can be added without merging existing scripts.
+- Tests currently cover the CSV profiler, repo inventory, and external tool planner but not installer behavior.
+- Step 1 added ignore rules for generated caches and archived Forge backups.
 
 ## Files to Change
-- `.claude/skills/seo-aeo/templates/manifest.md` — run manifest contract.
-- `.claude/skills/seo-aeo/templates/evidence.json.md` — evidence record contract.
-- `.claude/skills/seo-aeo/templates/seo-audit-report.md` — end-to-end report template.
-- `.claude/skills/seo-aeo/templates/technical-issue.csv.md` — technical issue queue columns and rules.
-- `.claude/skills/seo-aeo/templates/opportunity.csv.md` — opportunity queue columns and rules.
-- `.claude/skills/seo-aeo/templates/content-brief.md` — evidence-backed brief template.
-- `.claude/skills/seo-aeo/templates/content-draft.md` — full draft template with QA gates.
-- `.claude/skills/seo-aeo/templates/llms.txt.md` — core llms.txt proposal/audit template.
-- `.claude/skills/seo-aeo/workflows/audit.md` — add template references.
-- `.claude/skills/seo-aeo/workflows/technical-seo.md` — add template references.
-- `.claude/skills/seo-aeo/workflows/csv-opportunity.md` — add template references.
-- `.claude/skills/seo-aeo/workflows/aeo-llms.md` — add template references.
-- `.claude/skills/seo-aeo/workflows/content-engine.md` — add template references.
-- `.claude/skills/seo-aeo/workflows/implementation.md` — add template references to approved-fix handoff outputs where relevant.
+- `scripts/install.sh` — install the source skill into `${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}/seo-aeo` with dry-run and backup-replace behavior.
+- `scripts/uninstall.sh` — uninstall only the exact `seo-aeo` target with dry-run support.
+- `scripts/validate.sh` — canonical local/CI validation script.
+- `tests/test_install_scripts.py` — Python tests for dry-run, temp install, replacement backup, uninstall, and path-with-spaces behavior.
+- `.forge/steps/step-2-plan.md` — record this execution plan.
 
 ## Ordered Implementation Checklist
-1. Create `.claude/skills/seo-aeo/templates/`.
-2. Write `manifest.md` with required run context, data provenance, approvals, artifact paths, market/language, raw-value policy, and unknowns.
-3. Write `evidence.json.md` with a JSON shape for source-backed findings and confidence.
-4. Write `seo-audit-report.md` with cleanup-first triage, evidence, assumptions, issue/opportunity summaries, AEO/llms, content, and implementation handoff sections.
-5. Write `technical-issue.csv.md` and `opportunity.csv.md` with exact sortable headers and field rules.
-6. Write `content-brief.md` and `content-draft.md` with evidence, unique value, answer modules, internal links, schema candidates, unsupported claims, and QA gates.
-7. Write `llms.txt.md` with audit/proposal structure, curated URL sections, policy warnings, and unavailable-evidence handling.
-8. Edit all workflow files to list which templates they produce or consult.
-9. Run verification commands and manually check CSV templates for unknown-data handling.
+1. Write `scripts/install.sh` with strict shell settings, repo-root detection, `--dry-run`, `CLAUDE_SKILLS_DIR` override, exact target checks, parent creation, backup-and-replace for existing target, and copy of `.claude/skills/seo-aeo/` only.
+2. Write `scripts/uninstall.sh` with strict shell settings, `--dry-run`, exact target safety checks, and removal only of `${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}/seo-aeo`.
+3. Write `scripts/validate.sh` to check required source files, run Python tests, run Node tests, run helper smoke commands, and verify safety phrases in `SKILL.md`.
+4. Mark the shell scripts executable.
+5. Add `tests/test_install_scripts.py` using temporary directories for install targets, including dry-run no-mutation, actual install, replacement backup, uninstall, and spaces in `CLAUDE_SKILLS_DIR`.
+6. Run shell syntax checks, Python tests, Node tests, installer dry-run, temp install verification, and `scripts/validate.sh`.
+7. Stage only Step 2 scripts/tests/plan for review.
+8. Request Forge reviewer approval for staged Step 2 changes.
 
 ## Interfaces and Data Contracts
-- Technical issue CSV header: `id,type,severity,impact,effort,confidence,url_or_route,file_refs,evidence,recommended_action,verification`.
-- Opportunity CSV header: `id,type,priority,query_or_topic,url_or_route,intent,impressions,clicks,ctr,position,source,confidence,recommended_output`.
-- Evidence JSON records include `id`, `type`, `source_type`, `source_path`, `url_or_route`, `file_refs`, `claim`, `observed_value`, `confidence`, `recommended_fix`, and `verification_needed`.
-- Manifest includes `run_id`, `target_repo`, `target_domain`, `market`, `language`, `business_goal`, `artifact_root`, `raw_value_policy`, `edit_policy`, `data_sources`, `tool_runs`, `approvals`, `assumptions`, and `unknowns`.
-- Content draft template includes a QA section and evidence/source checklist before publication.
+- `scripts/install.sh [--dry-run]` installs `.claude/skills/seo-aeo/` to `${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}/seo-aeo`.
+- Existing target behavior: move the existing exact target to a timestamped sibling backup before copying the source.
+- `scripts/uninstall.sh [--dry-run]` removes only the exact installed `seo-aeo` directory.
+- `scripts/validate.sh` is the canonical validation command used locally and later by CI.
 
 ## Verification Plan
-- Automated:
-  - `find .claude/skills/seo-aeo/templates -type f | sort`
-  - `python3 - <<'PY'\nfrom pathlib import Path\nrequired = ['technical-issue.csv.md','opportunity.csv.md','content-brief.md','content-draft.md','llms.txt.md']\nfor name in required:\n    path = Path('.claude/skills/seo-aeo/templates') / name\n    assert path.exists(), path\n    assert path.read_text().strip(), path\nPY`
-  - `python3 - <<'PY'\nfrom pathlib import Path\ntech = Path('.claude/skills/seo-aeo/templates/technical-issue.csv.md').read_text()\nopp = Path('.claude/skills/seo-aeo/templates/opportunity.csv.md').read_text()\nassert 'id,type,severity,impact,effort,confidence,url_or_route,file_refs,evidence,recommended_action,verification' in tech\nassert 'id,type,priority,query_or_topic,url_or_route,intent,impressions,clicks,ctr,position,source,confidence,recommended_output' in opp\nPY`
-- Manual: inspect issue/opportunity CSV templates for sortable columns, unknown-data handling, and no metric invention.
-- Regression: ensure Step 1 mode names and `.seo-aeo/runs/<id>/` contract remain unchanged.
+- Automated: `bash -n scripts/install.sh scripts/uninstall.sh scripts/validate.sh`
+- Automated: `python3 -m unittest tests/test_profile_csv.py tests/test_repo_inventory.py tests/test_install_scripts.py`
+- Automated: `node --test tests/test_external_tools.mjs`
+- Smoke: `CLAUDE_SKILLS_DIR="$(mktemp -d)" scripts/install.sh --dry-run`
+- Smoke: `tmp="$(mktemp -d)"; CLAUDE_SKILLS_DIR="$tmp" scripts/install.sh; test -f "$tmp/seo-aeo/SKILL.md"`
+- Canonical: `scripts/validate.sh`
 
 ## Stop Conditions
-- Stop if templates require data not available from the planned helpers or workflow intake.
-- Stop if adding templates would contradict the user's no-redaction default; preserve local raw values but warn about commits/sharing.
-- Stop if a workflow reference needs a script that is not planned until Step 3; mention it as planned helper rather than an available command.
+- Pause before touching the real `$HOME/.claude/skills` directory; Step 2 tests and smoke checks must use temp targets or dry-run only.
+- Pause if installer behavior could remove or move anything outside the exact `seo-aeo` target.
+- Pause if validation requires a dependency or network access not already part of the repo/toolchain.
