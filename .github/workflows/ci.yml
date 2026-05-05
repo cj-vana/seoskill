@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: ShellCheck scripts
+        run: shellcheck scripts/install.sh scripts/uninstall.sh scripts/validate.sh
+
+      - name: Run canonical validation
+        run: scripts/validate.sh
+
+      - name: Test installer dry-run and temp install
+        run: |
+          set -euo pipefail
+          dry_run_dir="$(mktemp -d)"
+          CLAUDE_SKILLS_DIR="$dry_run_dir" scripts/install.sh --dry-run
+          test ! -e "$dry_run_dir/seo-aeo"
+          install_dir="$(mktemp -d)"
+          CLAUDE_SKILLS_DIR="$install_dir" scripts/install.sh
+          test -f "$install_dir/seo-aeo/SKILL.md"
+          diff -qr .claude/skills/seo-aeo "$install_dir/seo-aeo"
+
+      - name: Check public repository boundaries
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          required = [
+              'README.md',
+              'LICENSE',
+              'CONTRIBUTING.md',
+              'SECURITY.md',
+              'SUPPORT.md',
+              'CODE_OF_CONDUCT.md',
+              '.github/PULL_REQUEST_TEMPLATE.md',
+              '.github/ISSUE_TEMPLATE/bug_report.yml',
+              '.github/ISSUE_TEMPLATE/feature_request.yml',
+              '.github/ISSUE_TEMPLATE/config.yml',
+          ]
+          for path in required:
+              assert Path(path).is_file(), path
+          readme = Path('README.md').read_text()
+          assert 'scripts/install.sh' in readme
+          assert 'scripts/validate.sh' in readme
+          assert 'cjvana/seoskill' in readme
+          assert 'does not promise rankings' in readme
+          PY
+          test ! -e .seo-aeo
+
+      - name: Enforce no live SEO execution in CI
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          ci = Path('.github/workflows/ci.yml').read_text()
+          forbidden_event = 'pull_request' + '_target'
+          assert forbidden_event not in ci
+          guarded = ci.split('Enforce no live SEO execution in CI', 1)[0]
+          forbidden = [
+              '--' + 'execute',
+              'external_tools.mjs ' + 'run',
+              'light' + 'house ',
+              'un' + 'lighthouse',
+              'link' + 'inator',
+          ]
+          for needle in forbidden:
+              assert needle not in guarded, needle
+          PY
