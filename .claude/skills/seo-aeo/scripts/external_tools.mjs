@@ -18,7 +18,7 @@ const TOOLS = {
 
 function parseArgs(argv) {
   const [subcommand, ...rest] = argv;
-  const options = { _: [], execute: false, out: '.seo-aeo/tool-output' };
+  const options = { _: [], execute: false };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     if (arg === '--execute') {
@@ -49,6 +49,9 @@ function commandPlan(toolName, options) {
   }
   if (!options.url) {
     throw new Error('--url is required for plan/run');
+  }
+  if (!options.out) {
+    throw new Error('--out is required for plan/run');
   }
   const [command, args] = tool.command({ url: options.url, out: options.out });
   return {

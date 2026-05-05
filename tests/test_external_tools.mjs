@@ -28,8 +28,12 @@ test('plan requires explicit url', () => {
   assert.throws(() => commandPlan('lighthouse', { out: '.seo-aeo/out' }), /--url is required/);
 });
 
+test('plan requires explicit out', () => {
+  assert.throws(() => commandPlan('lighthouse', { url: 'https://example.com' }), /--out is required/);
+});
+
 test('parse execute flag', () => {
-  const parsed = parseArgs(['run', '--tool', 'lighthouse', '--url', 'https://example.com', '--execute']);
+  const parsed = parseArgs(['run', '--tool', 'lighthouse', '--url', 'https://example.com', '--out', '.seo-aeo/out', '--execute']);
   assert.equal(parsed.subcommand, 'run');
   assert.equal(parsed.options.execute, true);
   assert.equal(parsed.options.tool, 'lighthouse');

@@ -43,4 +43,4 @@ If the user asks to fix issues, switch to `implementation.md` and create a scope
 
 ## Stop conditions
 
-Pause before live crawls, dependency installs, destructive route/redirect changes, or source edits. For optional lab/link tools, use `.claude/skills/seo-aeo/scripts/external_tools.mjs list` and `.claude/skills/seo-aeo/scripts/external_tools.mjs plan --tool <name> --url <url>` before any `run --execute` command.
+Pause before live crawls, dependency installs, destructive route/redirect changes, or source edits. For optional lab/link tools, use `.claude/skills/seo-aeo/scripts/external_tools.mjs list` and `.claude/skills/seo-aeo/scripts/external_tools.mjs plan --tool <name> --url <url> --out .seo-aeo/runs/<id>/logs/<tool>` before any `run --execute` command.
