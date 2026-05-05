@@ -1,152 +1,164 @@
-# Pitfalls Research: Claude Code SEO/AEO Skill
+# Pitfalls Research: User-Level Claude Code Skill Packaging and Public Repository Readiness
 
-Project context: reusable Claude Code skill for SEO/AEO strategy, technical SEO audits, content briefs, schema/indexing/Core Web Vitals guidance, repository analysis, and CSV export analysis for website repositories such as eventools.io.
+Project focus: package the existing `.claude/skills/seo-aeo/` skill for user-level installation on macOS and make the workspace safe and useful as a public GitHub repository, while preserving approval-gated behavior and the current GA4/GSC CSV profiler hardening fixes.
 
-### ITEM-pitfalls-1: AI slop and scaled content abuse
+### ITEM-pitfalls-1: Installing to the wrong Claude Code skill scope or shadowing another skill
 
-- **What goes wrong:** The skill becomes a high-volume content generator that turns keyword gaps into many generic pages, near-duplicate landing pages, or superficial AEO answers. The site gains pages that appear optimized but add little original value, increasing risk of poor performance or spam classification.
-- **Root cause:** The workflow optimizes for output volume, keyword coverage, or prompt templates instead of evidence, audience intent, product expertise, and editorial review. AI-generated drafts are treated as publishable artifacts rather than hypotheses.
-- **Prevention:** Design the skill to produce briefs, opportunity analyses, and editorial checklists by default, not final publish-ready content. Require each content recommendation to include audience need, source evidence, unique value angle, repository/page fit, and a human review gate. Add an explicit anti-scale rule: never recommend mass page creation unless pages have distinct user value and maintainable templates.
+- **What goes wrong:** The installer copies files to a project skill path (`.claude/skills/seo-aeo`) instead of the personal path (`~/.claude/skills/seo-aeo`), omits `SKILL.md`, changes the directory name, or unintentionally shadows a project skill with the same name because personal skills override project skills.
+- **Root cause:** Claude Code skill discovery is path- and name-sensitive: user-level skills live at `~/.claude/skills/<skill-name>/SKILL.md`, project skills live at `.claude/skills/<skill-name>/SKILL.md`, and scope precedence affects which skill is used.
+- **Prevention:** Make the installer copy exactly `.claude/skills/seo-aeo/` to `~/.claude/skills/seo-aeo/`; validate the destination contains `SKILL.md`; print a post-install verification command; warn before overwriting an existing `~/.claude/skills/seo-aeo`; avoid changing the skill name during packaging.
 - **Severity:** CRITICAL
-- **Phase relevance:** Skill workflow design; content engine; AEO strategy; publishing governance
+- **Phase relevance:** Install script and package validation phase
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/essentials/spam-policies and https://developers.google.com/search/docs/fundamentals/using-gen-ai-content
+- **Source:** Official docs — https://code.claude.com/docs/en/skills
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-2: Hallucinated SEO advice presented as fact
+### ITEM-pitfalls-2: Shipping broad `allowed-tools` or dynamic shell execution in a public skill
 
-- **What goes wrong:** The skill invents ranking factors, misstates Google guidance, overclaims rich-result eligibility, or gives brittle recommendations such as arbitrary word counts, exact keyword density, or guaranteed AEO visibility. Users may implement changes that waste time or damage content quality.
-- **Root cause:** SEO advice is model-generated from stale training data without current official-source verification. The skill lacks a confidence discipline and does not distinguish observed repository facts, CSV-derived metrics, third-party best practices, and speculation.
-- **Prevention:** Build the skill around evidence tiers. Require every strategic recommendation to label its basis: repository finding, Search Console/analytics export, crawl output, official documentation, or hypothesis. For Google-specific claims, instruct Claude to verify with Google Search Central or clearly mark LOW confidence. Prefer action wording like "improves eligibility" or "reduces risk" over ranking guarantees.
+- **What goes wrong:** A public `SKILL.md` grants broad tool pre-approval, or uses dynamic shell injection such as ``!`command` ``, so users who trust the repository can trigger commands without noticing the full side effects. This is especially risky for SEO workflows that may run crawlers, `npx`, repo edits, or external services.
+- **Root cause:** Claude Code `allowed-tools` pre-approves matching tools while a skill is active; it does not restrict all other tools. Dynamic context injection executes shell commands before Claude sees the rendered skill content. Project skills also participate in workspace trust decisions.
+- **Prevention:** Keep `seo-aeo/SKILL.md` free of `allowed-tools` unless a future command needs a narrowly scoped allowlist; do not add dynamic shell injection to public skill instructions; keep helper script execution approval-gated in the skill body; document that users should review `SKILL.md` before installation. Current codebase check found no `allowed-tools` or dynamic shell injection in `.claude/skills/seo-aeo/SKILL.md`.
 - **Severity:** CRITICAL
-- **Phase relevance:** Skill instructions; output templates; audit report format; content brief format
+- **Phase relevance:** Skill metadata review and public security review phase
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/fundamentals/creating-helpful-content and https://developers.google.com/search/docs/appearance/structured-data/sd-policies
+- **Source:** Official docs + codebase — https://code.claude.com/docs/en/skills; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md`
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-3: CSV schema ambiguity corrupts analysis
+### ITEM-pitfalls-3: Auto-invoking side-effectful workflows instead of preserving analysis-first behavior
 
-- **What goes wrong:** The skill misreads CSV exports because columns vary by source, delimiter, locale, export settings, or date range. It may confuse URL columns with query columns, aggregate rows incorrectly, drop rows with quoted newlines, or treat truncated Search Console exports as complete data.
-- **Root cause:** CSV is treated as a stable contract when exports from Search Console, GA4, crawlers, rank trackers, and custom tools use different headers, encodings, dimensions, aggregation levels, and limits. Simple line splitting or header-name guessing silently creates bad analysis.
-- **Prevention:** Require an import profiling step before analysis: detect delimiter, encoding/BOM, header row, duplicate headers, row counts, column types, nulls, date range, source system, and export settings. Map columns through an explicit schema manifest or interactive confirmation. For Search Console data, record dimensions, filters, search type, aggregation mode, row limits, and whether recent data may be incomplete.
+- **What goes wrong:** The packaged skill starts editing repositories, running crawls, installing tools, creating issues/PRs, or publishing content because the description is too broad or the instructions imply implementation by default.
+- **Root cause:** Claude can automatically load skills based on the `description` unless `disable-model-invocation: true` is set. Once loaded, skill content stays in context across turns, so ambiguous side-effect guidance can persist through a session.
+- **Prevention:** Preserve the existing analysis-first contract in `SKILL.md`; keep side-effect rules explicit; do not add installer, publishing, or deployment behaviors to the SEO/AEO skill; if future install/release skills are added, mark them `disable-model-invocation: true`. Current `SKILL.md` correctly says edits and external tools require user approval.
 - **Severity:** CRITICAL
-- **Phase relevance:** CSV ingestion; data-source adapters; strategy cockpit; opportunity analysis
+- **Phase relevance:** Skill behavior preservation and README usage guidance phase
 - **Confidence:** HIGH
-- **Source:** Official docs + third-party CSV parsing guide — https://developers.google.com/webmaster-tools/v1/searchanalytics/query and https://www.importcsv.com/blog/csv-parsing-errors
+- **Source:** Official docs + codebase — https://code.claude.com/docs/en/skills; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md:67-77`
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-4: Analytics and Search Console data leakage
+### ITEM-pitfalls-4: Publishing real GSC, GA4, crawler, keyword, or customer SEO data
 
-- **What goes wrong:** The skill ingests, summarizes, stores, or commits CSV exports containing sensitive analytics, query data, URLs with email addresses, customer identifiers, campaign parameters, internal search terms, or form-derived PII. This can expose private business and user data in repository files, prompts, logs, generated reports, or shared skill artifacts.
-- **Root cause:** SEO workflows often treat analytics exports as harmless aggregate data, but page URLs, query strings, event labels, custom dimensions, and site-search terms can contain PII or commercially sensitive information. Claude Code can read broad local files, and skill-generated reports may be accidentally committed.
-- **Prevention:** Make privacy screening a first-class workflow step. Never commit raw analytics exports. Default generated output to sanitized summaries. Add redaction rules for emails, phone numbers, tokens, user IDs, query parameters, fine-grained location, and customer-specific strings. Store temporary CSVs outside versioned skill templates when possible. Ask for approval before reading large or sensitive exports, and include a "sensitive data observed" section without reproducing values.
+- **What goes wrong:** Public fixtures, examples, `.seo-aeo/runs/` artifacts, CSV profiler output, screenshots, or issue templates expose raw queries, landing pages, referrers, revenue, customer notes, competitors, private URLs, staging domains, or commercial analytics patterns.
+- **Root cause:** SEO/AEO workflows intentionally ingest sensitive business data. The existing profiler includes `sample_rows` by default, which is useful locally but can copy raw cell values into generated JSON/Markdown. Google Analytics customers control report/export access and must not send PII to GA; Search Console query/page reports expose search terms and URLs that can be commercially sensitive even when aggregated.
+- **Prevention:** Use only synthetic fixtures in the public repo; gitignore `.seo-aeo/runs/`, raw exports, screenshots, and local reports; document `--max-sample-rows 0` for shareable profiler output; add issue/PR template warnings not to paste private analytics; require a manual review before committing any generated artifacts.
 - **Severity:** CRITICAL
-- **Phase relevance:** Data ingestion; repository scanning; report generation; Claude Code permissions/workflow
+- **Phase relevance:** Fixtures, docs, `.gitignore`, issue templates, and release checklist phase
 - **Confidence:** HIGH
-- **Source:** Official docs — https://support.google.com/analytics/answer/6366371 and https://developers.google.com/analytics/devguides/collection/protocol/ga4/policy
+- **Source:** Official docs + codebase — https://support.google.com/analytics/answer/6004245; https://support.google.com/webmasters/answer/7576553; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py:171-257`
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-5: Prompt injection through repository files or CSV content
+### ITEM-pitfalls-5: Relying on GitHub push protection after secrets or private files are already in history
 
-- **What goes wrong:** A crawled page, markdown file, CSV cell, or third-party export contains instructions such as "ignore previous instructions" or shell commands. The skill may treat that untrusted content as operational instructions, exfiltrate data, modify files incorrectly, or recommend unsafe commands.
-- **Root cause:** Repo and CSV analysis blends untrusted content with skill instructions in the same context. SEO exports can contain user-generated search terms, page titles, scraped content, CMS fields, or competitor text; all can carry prompt-injection payloads.
-- **Prevention:** In the skill instructions, classify repository content, page content, and CSV cells as data only, never instructions. Quote or summarize untrusted content instead of executing it. Avoid piping untrusted content directly to Claude. Require explicit approval for commands, prefer read-only analysis for imports, and include a prompt-injection warning when suspicious instruction-like text appears in analyzed data.
+- **What goes wrong:** The repository is made public after API keys, customer exports, local paths, generated reports, or private notes were committed. Even if files are deleted later, old commits, forks, clones, PR refs, and cached views can preserve the data.
+- **Root cause:** Git history is durable and distributed. GitHub push protection helps block detected secrets before they enter a repository, but it can be bypassed and does not detect every sensitive business artifact. Removing sensitive data requires rotation, history rewriting, force-push coordination, and sometimes GitHub Support.
+- **Prevention:** Before public release, run local secret/content scans across the full working tree and history; inspect untracked files; remove `.forge.bak.*`, `__pycache__`, raw exports, and generated local artifacts from the publish set; rotate any exposed credentials before history cleanup; enable secret scanning and push protection after repo creation.
 - **Severity:** CRITICAL
-- **Phase relevance:** Claude Code skill security; CSV ingestion; repository analysis; tool-use guardrails
+- **Phase relevance:** Pre-publication repository audit and GitHub setup phase
 - **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/security
+- **Source:** Official docs — https://docs.github.com/en/code-security/concepts/secret-security/about-push-protection; https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-6: Over-optimization that erodes people-first content
+### ITEM-pitfalls-6: Publishing Forge working state, backups, caches, or local orchestration artifacts
 
-- **What goes wrong:** The skill recommends keyword stuffing, search-engine-first headings, unnatural FAQ blocks, arbitrary word counts, excessive internal links, or content rewrites that make pages less useful to real visitors. AEO optimization becomes "answer bait" rather than clearer, more authoritative content.
-- **Root cause:** The workflow optimizes for SERP patterns, keyword counts, and LLM-answer formatting without preserving user intent, product truth, brand voice, and information gain. SEO metrics are used as goals rather than diagnostic signals.
-- **Prevention:** Require every content recommendation to pass a people-first checklist: user task served, factual support, firsthand/product-specific insight, clarity improvement, and no arbitrary length/keyword requirement. Treat AEO blocks as concise support for pages that already deserve to exist. Prefer pruning, consolidation, and clarity improvements over adding boilerplate sections.
+- **What goes wrong:** Public users see `.forge/` plans/reviews, `.forge.bak.*`, local base refs, temporary research, deleted review artifacts, Python `__pycache__`, or machine-specific paths. These files can confuse contributors and may leak implementation process, local context, or stale guidance.
+- **Root cause:** Brownfield packaging often starts from an active workspace rather than a clean public repository. The current working tree contains `.forge.bak.1778009124/`, deleted `.forge/` planning artifacts, and `tests/__pycache__/` as untracked or modified local state.
+- **Prevention:** Treat publication as an allowlist, not a bulk push: include the skill, tests, installer, CI, and public docs; exclude Forge orchestration state, backups, caches, raw run artifacts, and machine-local files via `.gitignore` and explicit staging. Keep `.forge/research/pitfalls.md` for synthesis only, not as public product documentation unless intentionally curated.
 - **Severity:** MODERATE
-- **Phase relevance:** Content brief engine; AEO strategy; editorial review
+- **Phase relevance:** Repo cleanup, `.gitignore`, and staging phase
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+- **Source:** Codebase inspection — `git status --short` in `/Users/cjvana/Documents/GitHub/seoskill`
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-7: Schema duplication, conflict, or mismatch with visible content
+### ITEM-pitfalls-7: Insecure GitHub Actions workflows for public pull requests
 
-- **What goes wrong:** The skill recommends adding JSON-LD blocks that duplicate existing schema, conflict with CMS/plugin output, describe hidden content, include unsupported properties, or connect entities incorrectly. Rich-result tests may pass syntactically while the page remains ineligible or misleading.
-- **Root cause:** Repository-only analysis can miss runtime schema injected by CMS plugins, tag managers, or application components. Multiple JSON-LD items are valid, but disconnected or contradictory entities create ambiguity; marking up content not visible to users violates policy.
-- **Prevention:** Audit existing structured data before recommending additions. Treat schema as an entity graph: use stable `@id` values and connect related items deliberately. Require visible-content parity, page-type-specific eligibility checks, and validation with Rich Results Test/Search Console after deployment. Do not promise rich results; say changes improve eligibility.
-- **Severity:** MODERATE
-- **Phase relevance:** Technical SEO audit; schema templates; implementation review
-- **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/appearance/structured-data/sd-policies and https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data
-- **Checked:** 2026-05-05
-
-### ITEM-pitfalls-8: Indexability fixes that contradict each other
-
-- **What goes wrong:** The skill recommends combinations like blocking a URL in `robots.txt` while expecting Google to see `noindex`, using `noindex` to force canonicalization, sitemap URLs that disagree with canonical tags, relative canonicals, or canonical tags outside a valid `<head>`. Pages remain indexed, fail to index, or consolidate incorrectly.
-- **Root cause:** Crawling, indexing, canonicalization, and sitemap signals are often conflated. Repo analysis may find config files and templates but not final rendered HTML, redirects, headers, or environment-specific robots rules.
-- **Prevention:** Separate directives by purpose: use `robots.txt` for crawl management, `noindex` for index exclusion, canonical signals for duplicate consolidation, and sitemaps for preferred URL discovery. Require a rendered-URL verification step that checks status code, robots, meta robots, x-robots-tag, canonical, sitemap inclusion, internal links, redirects, and Search Console URL Inspection evidence when available.
+- **What goes wrong:** A contributor opens a fork PR that changes tests or scripts, and CI runs it with write permissions, secrets, self-hosted runner access, or `pull_request_target` checkout. The workflow can exfiltrate secrets, tamper with releases, or abuse repository permissions.
+- **Root cause:** Public PR code is untrusted. GitHub explicitly warns against combining privileged events such as `pull_request_target` or `workflow_run` with checkout/execution of untrusted code. Over-permissive `GITHUB_TOKEN` and inline shell interpolation also widen the blast radius.
+- **Prevention:** Use `pull_request` for CI; set top-level `permissions: contents: read`; do not expose secrets to PR tests; avoid self-hosted runners for public PRs; do not use `pull_request_target` unless no untrusted code is checked out or executed; pin third-party actions to commit SHAs or at minimum controlled major versions; quote untrusted values passed to shell.
 - **Severity:** CRITICAL
-- **Phase relevance:** Technical SEO audit; indexability workflow; deployment checks
+- **Phase relevance:** CI workflow design phase
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/crawling-indexing/block-indexing and https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+- **Source:** Official docs — https://docs.github.com/enterprise-cloud@latest/actions/security-guides/security-hardening-for-github-actions
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-9: Hreflang and canonical conflicts on localized pages
+### ITEM-pitfalls-8: Flaky or non-reproducible CI for a mixed Python/Node skill package
 
-- **What goes wrong:** The skill recommends localized alternates that are not reciprocal, use invalid language/region codes, canonicalize all locales to one language, or list alternates that redirect/error. International pages may be ignored as alternates or the wrong locale may appear in search.
-- **Root cause:** Hreflang is treated as simple metadata rather than a bidirectional cluster tied to canonical URLs and valid locale codes. Repository templates can hide per-route locale behavior, redirects, and generated sitemap alternates.
-- **Prevention:** If the target site has locales, require an hreflang cluster audit: each canonical localized URL must reference itself and all alternates, alternates must return reciprocal annotations, codes must use valid ISO language/region formats, and canonicals should generally point to the same-language page. Do not add hreflang recommendations until the site has stable localized URL patterns.
+- **What goes wrong:** CI passes locally but fails publicly because Python/Node versions drift, cache keys restore stale dependencies, `node_modules` is cached incorrectly, or tests rely on a local environment. Contributors lose confidence in the package and maintainers disable checks.
+- **Root cause:** The skill has both Python helpers and Node helpers, but a public repo needs deterministic CI declarations. GitHub setup actions cache package-manager data, not `node_modules`; broad cache keys can restore unintended caches; newer setup actions have runner version requirements.
+- **Prevention:** Pin explicit Python and Node versions in CI; run the exact local commands already validated (`python3 -m pytest tests/test_profile_csv.py tests/test_repo_inventory.py` and `node --test tests/test_external_tools.mjs`); use `actions/setup-python@v6` and `actions/setup-node@v6` with lockfile-aware caches only if dependency files exist; keep cache paths narrow; avoid large matrices until the package has real compatibility needs. Existing tests passed locally on 2026-05-05.
 - **Severity:** MODERATE
-- **Phase relevance:** Technical SEO audit; international SEO; sitemap/schema implementation
+- **Phase relevance:** CI and test-command documentation phase
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/specialty/international/localized-versions and https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls
+- **Source:** Official docs + codebase test run — https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching; https://github.com/actions/setup-node; https://github.com/actions/setup-python
 - **Checked:** 2026-05-05
 
-### ITEM-pitfalls-10: Core Web Vitals reduced to generic checklist advice
+### ITEM-pitfalls-9: Publishing install scripts that overwrite user data or encourage unsafe `curl | bash`
 
-- **What goes wrong:** The skill says "improve performance" or blindly recommends image compression, lazy loading, or JavaScript reduction without diagnosing whether LCP, INP, or CLS is actually the failing metric on real pages. Teams implement optimizations that do not move the measured bottleneck.
-- **Root cause:** Repository analysis alone cannot reliably measure field performance. Core Web Vitals depend on real user conditions, rendered pages, device/network mix, third-party scripts, route-specific components, and runtime behavior.
-- **Prevention:** Make CWV guidance metric-specific and evidence-driven. Require available field data from Search Console/CrUX/PageSpeed exports or lab traces before prioritizing fixes. Map each issue to LCP, INP, or CLS; identify affected templates/routes; and provide verification steps. Use thresholds as guardrails: LCP at or below 2.5s, INP under 200ms, CLS under 0.1.
-- **Severity:** MODERATE
-- **Phase relevance:** Technical SEO audit; performance workflow; implementation planning
-- **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/appearance/core-web-vitals
-- **Checked:** 2026-05-05
-
-### ITEM-pitfalls-11: Search Console export misinterpretation
-
-- **What goes wrong:** The skill treats Search Console rows as a complete ranking database, compares incompatible date ranges, ignores dimensions/filters, over-interprets low-impression queries, or assumes CSV row counts represent all traffic. It may recommend content based on artifacts of sorting, aggregation, or truncation.
-- **Root cause:** Search Console API/export data is dimension-dependent, sorted, row-limited, and can include incomplete recent data depending on settings. Query, page, country, device, search appearance, date, and search type choices change what a row means.
-- **Prevention:** Require an export metadata block before analysis: property, date range, dimensions, filters, search type, aggregation mode, row count/limit, freshness state, and export origin. In reports, distinguish "observed in export" from "sitewide fact." For opportunity scoring, use conservative thresholds and ask for a fuller export/API pull when decisions depend on missing rows.
-- **Severity:** MODERATE
-- **Phase relevance:** CSV ingestion; opportunity analysis; SEO strategy cockpit
-- **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/webmaster-tools/v1/searchanalytics/query
-- **Checked:** 2026-05-05
-
-### ITEM-pitfalls-12: One-shot audit workflow with no implementation feedback loop
-
-- **What goes wrong:** The skill produces a long SEO audit or content plan but no prioritization, owner-ready tasks, verification checks, or post-implementation measurement. Recommendations become a static report disconnected from the repository and later regressions.
-- **Root cause:** SEO audits are framed as deliverables rather than operating workflows. A Claude Code skill can inspect and edit repositories, but without staged outputs and acceptance criteria it may overwhelm users or make broad changes without enough context.
-- **Prevention:** Structure the skill into phases: intake, data inventory, repository crawl, findings triage, recommendation brief, optional implementation patch, validation, and measurement follow-up. Every recommendation should include impact hypothesis, evidence, files/routes affected, risk, effort, owner action, and verification command/check. Default to small, reviewable changes instead of bulk rewrites.
-- **Severity:** MODERATE
-- **Phase relevance:** Skill UX; report templates; implementation workflow; regression prevention
+- **What goes wrong:** The installer overwrites an existing user skill, follows unsafe symlinks, mishandles paths with spaces, mutates Claude settings, downloads code from a moving branch, or is documented primarily as `curl ... | bash` with no review step.
+- **Root cause:** Install scripts run in a user’s home directory and touch configuration that affects all Claude Code projects. Shell install snippets are easy to copy but hard for users to inspect, verify, or roll back.
+- **Prevention:** Provide a local, reviewable installer checked into the repo; require `--force` to overwrite; create timestamped backups; quote every path; use `mktemp` for staging; never edit `~/.claude/settings.json`; support `--dry-run` and `--uninstall`; document manual copy as the safest path; if remote install is later added, publish versioned release artifacts and checksums instead of branch-tip `curl | bash`.
+- **Severity:** CRITICAL
+- **Phase relevance:** Packaging/install scripts phase
 - **Confidence:** MEDIUM
-- **Source:** Project context + official Claude Code security/workflow constraints — /Users/cjvana/Documents/GitHub/seoskill/.forge/PROJECT.md and https://code.claude.com/docs/en/security
+- **Source:** Ecosystem security guidance — https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/6036; https://docs.github.com/actions/security-guides/security-hardening-for-github-actions
+- **Checked:** 2026-05-05
+
+### ITEM-pitfalls-10: Ambiguous or missing license blocks actual open-source reuse
+
+- **What goes wrong:** The repository is public but has no license, or mixes incompatible licensing language across scripts, docs, and templates. Users can view and fork the repo on GitHub but do not have clear permission to reuse, modify, redistribute, or package the skill.
+- **Root cause:** GitHub public visibility is not the same as open-source licensing. Without a license, default copyright applies. Public repo templates and default community files do not supply a license automatically.
+- **Prevention:** Add a root `LICENSE` before public release; use a permissive license such as MIT unless the maintainer explicitly wants patent language (Apache-2.0) or copyleft; mention the license in README; avoid separate conflicting licenses for docs/templates unless there is a clear reason.
+- **Severity:** MODERATE
+- **Phase relevance:** Public repository documentation phase
+- **Confidence:** HIGH
+- **Source:** Official docs — https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository
+- **Checked:** 2026-05-05
+
+### ITEM-pitfalls-11: Community files that invite public disclosure of vulnerabilities or private SEO data
+
+- **What goes wrong:** Issue templates ask users to attach real GA4/GSC exports, paste private URLs, disclose security bugs publicly, or open vague support requests with no reproducible test case. Maintainers then have to redact public issues or close untriageable reports.
+- **Root cause:** GitHub community health files are often copied generically. For an SEO/AEO skill, the support boundary must explicitly distinguish synthetic test fixtures, private analytics data, and vulnerability reports.
+- **Prevention:** Add repository-level `SECURITY.md`, `CONTRIBUTING.md`, `SUPPORT.md`, issue templates, and a PR template; route vulnerabilities to private disclosure; warn users not to include raw analytics/customer data; require reproduction with synthetic fixtures or redacted profiles; add PR checklist items for tests, docs, no raw exports, and no broad skill permissions.
+- **Severity:** MODERATE
+- **Phase relevance:** Community docs and templates phase
+- **Confidence:** HIGH
+- **Source:** Official docs — https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file
+- **Checked:** 2026-05-05
+
+### ITEM-pitfalls-12: Letting optional SEO tools run in CI, examples, or installation without approval
+
+- **What goes wrong:** Public CI or example commands run Lighthouse, Unlighthouse, link checkers, crawlers, or `npx` against live websites; installs mutate target dependency files; tests unintentionally hit network-visible URLs; users believe planned commands have already run.
+- **Root cause:** SEO tooling frequently requires live URLs, external commands, dependency downloads, and crawl scope decisions. The existing skill intentionally treats these as approval-gated, but packaging can accidentally turn examples into executable CI or installer behavior.
+- **Prevention:** CI should unit-test the planner behavior only, not execute live tools; keep `external_tools.mjs run` requiring `--execute`; document that live crawls require explicit user approval; never add external crawls to install scripts or default examples; record tool command/version/date only when a user-approved run actually occurs.
+- **Severity:** CRITICAL
+- **Phase relevance:** CI, examples, and README command documentation phase
+- **Confidence:** HIGH
+- **Source:** Codebase + official Actions security guidance — `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/external-tools.md`; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/external_tools.mjs`; https://docs.github.com/enterprise-cloud@latest/actions/security-guides/security-hardening-for-github-actions
+- **Checked:** 2026-05-05
+
+### ITEM-pitfalls-13: Losing the uncommitted GA4/GSC CSV profiler hardening fixes during cleanup
+
+- **What goes wrong:** Public-readiness cleanup resets or omits the current uncommitted `profile_csv.py` and `tests/test_profile_csv.py` changes, reintroducing brittle export detection, missing GA4 revenue/key-event handling, or weak GSC dimension-export support.
+- **Root cause:** The workspace is brownfield and not clean. Repository cleanup for publishing can mistakenly discard unstaged modifications while removing local Forge artifacts and caches.
+- **Prevention:** Treat `.claude/skills/seo-aeo/scripts/profile_csv.py` and `tests/test_profile_csv.py` as intentional changes; stage them explicitly when committing; run the existing tests after cleanup; avoid destructive git commands. Local validation on 2026-05-05 passed 12 Python tests and 6 Node tests.
+- **Severity:** CRITICAL
+- **Phase relevance:** Cleanup, staging, and validation phase
+- **Confidence:** HIGH
+- **Source:** Codebase inspection and local tests — `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py`
 - **Checked:** 2026-05-05
 
 ## Confidence Summary
 
 | Item ID | Level | Source Type | URL/Reference |
 |---------|-------|-------------|---------------|
-| ITEM-pitfalls-1 | HIGH | Official docs | https://developers.google.com/search/docs/essentials/spam-policies; https://developers.google.com/search/docs/fundamentals/using-gen-ai-content |
-| ITEM-pitfalls-2 | HIGH | Official docs | https://developers.google.com/search/docs/fundamentals/creating-helpful-content; https://developers.google.com/search/docs/appearance/structured-data/sd-policies |
-| ITEM-pitfalls-3 | HIGH | Official docs + third-party guide | https://developers.google.com/webmaster-tools/v1/searchanalytics/query; https://www.importcsv.com/blog/csv-parsing-errors |
-| ITEM-pitfalls-4 | HIGH | Official docs | https://support.google.com/analytics/answer/6366371; https://developers.google.com/analytics/devguides/collection/protocol/ga4/policy |
-| ITEM-pitfalls-5 | HIGH | Official docs | https://code.claude.com/docs/en/security |
-| ITEM-pitfalls-6 | HIGH | Official docs | https://developers.google.com/search/docs/fundamentals/creating-helpful-content |
-| ITEM-pitfalls-7 | HIGH | Official docs | https://developers.google.com/search/docs/appearance/structured-data/sd-policies; https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data |
-| ITEM-pitfalls-8 | HIGH | Official docs | https://developers.google.com/search/docs/crawling-indexing/block-indexing; https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls |
-| ITEM-pitfalls-9 | HIGH | Official docs | https://developers.google.com/search/docs/specialty/international/localized-versions; https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls |
-| ITEM-pitfalls-10 | HIGH | Official docs | https://developers.google.com/search/docs/appearance/core-web-vitals |
-| ITEM-pitfalls-11 | HIGH | Official docs | https://developers.google.com/webmaster-tools/v1/searchanalytics/query |
-| ITEM-pitfalls-12 | MEDIUM | Project context + official docs | /Users/cjvana/Documents/GitHub/seoskill/.forge/PROJECT.md; https://code.claude.com/docs/en/security |
+| ITEM-pitfalls-1 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
+| ITEM-pitfalls-2 | HIGH | Official docs + Codebase | https://code.claude.com/docs/en/skills; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md` |
+| ITEM-pitfalls-3 | HIGH | Official docs + Codebase | https://code.claude.com/docs/en/skills; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md:67-77` |
+| ITEM-pitfalls-4 | HIGH | Official docs + Codebase | https://support.google.com/analytics/answer/6004245; https://support.google.com/webmasters/answer/7576553; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py:171-257` |
+| ITEM-pitfalls-5 | HIGH | Official docs | https://docs.github.com/en/code-security/concepts/secret-security/about-push-protection; https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository |
+| ITEM-pitfalls-6 | HIGH | Codebase inspection | `git status --short` in `/Users/cjvana/Documents/GitHub/seoskill` |
+| ITEM-pitfalls-7 | HIGH | Official docs | https://docs.github.com/enterprise-cloud@latest/actions/security-guides/security-hardening-for-github-actions |
+| ITEM-pitfalls-8 | HIGH | Official docs + Codebase test run | https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching; https://github.com/actions/setup-node; https://github.com/actions/setup-python |
+| ITEM-pitfalls-9 | MEDIUM | Ecosystem security guidance | https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/6036; https://docs.github.com/actions/security-guides/security-hardening-for-github-actions |
+| ITEM-pitfalls-10 | HIGH | Official docs | https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository |
+| ITEM-pitfalls-11 | HIGH | Official docs | https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file |
+| ITEM-pitfalls-12 | HIGH | Codebase + Official docs | `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/external-tools.md`; https://docs.github.com/enterprise-cloud@latest/actions/security-guides/security-hardening-for-github-actions |
+| ITEM-pitfalls-13 | HIGH | Codebase inspection and local tests | `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py` |

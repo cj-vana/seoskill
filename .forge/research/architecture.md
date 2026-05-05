@@ -1,241 +1,185 @@
-# Architecture Research: Repo-local Claude Code SEO/AEO Skill
+# Architecture Research: Public Claude Code `seo-aeo` Skill Repository
 
-Project: reusable Claude Code skill for SEO/AEO strategy and technical SEO workflows, intended to run from website repositories such as eventools.io.
+Project: package the existing `.claude/skills/seo-aeo/` skill for user-level installation on macOS and prepare the workspace as a public-ready repository without changing the skill's analysis-first, approval-gated behavior.
 
 Checked: 2026-05-05
 
-### ITEM-architecture-1: Use one orchestrator skill with subcommands, not legacy command sprawl
+### ITEM-architecture-1: Keep `.claude/skills/seo-aeo/` as the canonical skill source
 
-- **Recommendation:** Build a single skill at `.claude/skills/seo-aeo/SKILL.md` with slash invocation `/seo-aeo` and arguments such as `audit`, `technical`, `strategy`, `brief`, `content-gap`, and `help`. Use `argument-hint: "[audit|technical|strategy|brief|content-gap] [target] [--csv path]"`. Put detailed checklists, templates, examples, and scripts in supporting files referenced by `SKILL.md`.
-- **Rationale:** Claude Code custom commands have been merged into skills, and skills add supporting directories, frontmatter, auto/manual invocation control, dynamic context injection, scripts, and distribution options. A single orchestrator avoids a noisy slash menu and keeps the workflow repo-centered while still allowing mode-specific behavior through arguments. Keep `SKILL.md` concise and move long SEO references into `references/` so the active prompt does not become a permanent token burden.
+- **Recommendation:** Treat `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/` as the source of truth for the standalone skill. Keep `SKILL.md`, `workflows/`, `reference/`, `templates/`, `examples/`, and helper `scripts/` inside that skill directory. Put repository governance, CI, packaging scripts, and tests at the repository root instead of inside the skill.
+- **Rationale:** Claude Code standalone skills are directories with a required `SKILL.md` and optional supporting files. The current codebase already matches this model and tests reference scripts in that path. Keeping the skill self-contained makes direct user-level install a simple copy to `~/.claude/skills/seo-aeo/`, while avoiding pollution of the skill runtime with public-repo maintenance files.
+- **Confidence:** HIGH
+- **Source:** Official docs + codebase — https://code.claude.com/docs/en/skills; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md`
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not move the canonical skill to a generic top-level `src/` directory; Claude Code will not discover that as a standalone skill. Do not put README/community docs inside the skill directory; those are repository assets, not runtime skill assets.
+
+### ITEM-architecture-2: Add a thin user-level install/update/uninstall layer under `scripts/`
+
+- **Recommendation:** Add top-level install scripts such as `scripts/install.sh`, `scripts/update.sh`, and `scripts/uninstall.sh` that copy or sync `.claude/skills/seo-aeo/` to `~/.claude/skills/seo-aeo/`. The installer should: resolve repo root, verify `SKILL.md` exists, create `~/.claude/skills`, back up an existing install, use `rsync --delete` or equivalent to avoid stale files, preserve executable bits for helper scripts, and print a post-install verification command.
+- **Rationale:** The install target for this project is user-level Claude skills, and Claude Code loads personal skills from `~/.claude/skills/<skill-name>/SKILL.md`. A deterministic local installer is simpler and safer than requiring users to hand-copy nested directories. Keeping install/update scripts outside `.claude/` prevents them from becoming implicit skill context.
 - **Confidence:** HIGH
 - **Source:** Official docs — https://code.claude.com/docs/en/skills
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not implement many `.claude/commands/*.md` files; they still work, but skills are the recommended current format and support bundled assets/scripts. Do not create a standalone CLI/SaaS first; the requested deliverable is a Claude Code skill.
+- **Alternatives rejected:** Do not require project-scope installation only; the stated target is user-level availability across local repos. Do not implement update as blind `cp -R` over the destination; it can leave deleted workflow/reference files behind.
 
-### ITEM-architecture-2: Separate skill package files from per-repository analysis artifacts
+### ITEM-architecture-3: Make the repository plugin-marketplace-compatible without duplicating the skill
 
-- **Recommendation:** Package reusable instructions under `.claude/skills/seo-aeo/`, but write run outputs into a target-repo artifact tree such as `.seo-aeo/runs/${CLAUDE_SESSION_ID}/`. Use this structure:
-  - `manifest.json` — detected framework, site URL, data sources, date ranges, assumptions.
-  - `inputs/` — copied or referenced CSV export metadata, not necessarily raw private exports unless user approves.
-  - `normalized/` — normalized GSC/search/crawl/Lighthouse records as JSON or CSV.
-  - `evidence/` — repo inventory, route map, metadata map, schema extracts, sitemap/robots findings.
-  - `reports/` — `seo-audit.md`, `technical-seo.md`, `aeo-strategy.md`, `content-opportunities.csv`.
-  - `briefs/` — page/content briefs generated only after strategy evidence exists.
-  - `logs/` — script outputs and warnings.
-- **Rationale:** Skills are configuration/instructions; audit outputs are project evidence. Keeping artifacts in `.seo-aeo/` prevents generated reports from being confused with Claude configuration and makes runs reproducible. `${CLAUDE_SESSION_ID}` is available to skills and is useful for session-specific paths.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/skills
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not write reports into `.claude/skills/seo-aeo/`; that would mix reusable skill code with target-site findings. Do not overwrite a single `seo-report.md`; multiple runs need provenance.
-
-### ITEM-architecture-3: Start every run with input discovery and provenance capture
-
-- **Recommendation:** The first phase must create a data manifest before analysis: current working directory, detected framework/build system, route/content directories, robots/sitemap files, metadata/schema locations, package scripts, available exports, target domain, assumptions, and user-provided business goals. If CSVs are found, classify them before use and record report type, filters, grouping, date range, and row count.
-- **Rationale:** Search Console CSV exports represent the currently displayed report and may be truncated to 1,000 rows, while Search Analytics API rows can be grouped by requested dimensions and paginated up to 25,000 rows per query. Without provenance, Claude will overgeneralize from partial exports. A manifest also lets later phases distinguish source-code evidence from analytics evidence and user assumptions.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://support.google.com/webmasters/answer/12919797 and https://developers.google.com/webmaster-tools/v1/searchanalytics/query
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not let the strategy phase read arbitrary CSVs as complete truth. Do not infer date ranges, filters, or target market when exports do not encode them; ask or mark unknown.
-
-### ITEM-architecture-4: Use a strict phase sequence: eligibility before optimization before content briefs
-
-- **Recommendation:** Sequence `/seo-aeo audit` as:
-  1. Intake and manifest.
-  2. Crawl/index eligibility: Googlebot access, HTTP 200 candidates, robots/noindex/X-Robots directives, canonical conflicts, sitemap coverage.
-  3. Source-level page inventory: routes, titles, meta descriptions, headings, internal links, alt text, schema extracts.
-  4. Structured data and rich-result eligibility checks.
-  5. Performance/page-experience review: Search Console Core Web Vitals exports when available; Lighthouse only as lab diagnostics.
-  6. Search data/opportunity analysis from GSC/API/CSV.
-  7. AEO/topical strategy and query fan-out mapping.
-  8. Content briefs and implementation roadmap.
-- **Rationale:** Google’s AI feature guidance says no special AI-only optimization is required; indexed, crawlable, snippet-eligible, people-first content remains the foundation. Running content briefs before eligibility checks risks creating pages that cannot be crawled, indexed, or trusted.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/appearance/ai-features and https://developers.google.com/search/docs/essentials/technical
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not begin with keyword/content generation. Do not frame AEO as separate markup or an AI-only layer. Do not treat performance or schema as substitutes for crawl/index eligibility.
-
-### ITEM-architecture-5: Model the skill as modular check packs behind a concise orchestrator prompt
-
-- **Recommendation:** Implement `SKILL.md` as an orchestration contract and navigation index. Put mode-specific instructions in supporting files:
-  - `references/audit-sequence.md`
-  - `references/technical-checks.md`
-  - `references/aeo-strategy.md`
-  - `references/content-brief-rubric.md`
-  - `templates/report.md`
-  - `templates/brief.md`
-  - `templates/opportunity.csv.md`
-  - `examples/sample-run.md`
-  - `scripts/discover_site.py`
-  - `scripts/normalize_gsc_csv.py`
-  - `scripts/extract_routes.py`
-- **Rationale:** Claude Code skills support supporting files and recommend keeping the main skill concise. This architecture gives Claude a stable entrypoint while preserving progressive disclosure: it loads the detailed technical or content rubric only when that mode is active.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/skills
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not put all SEO knowledge into one large `SKILL.md`; once loaded, skill content persists across turns and may be truncated after compaction. Do not hide critical mode files without linking them from `SKILL.md`; Claude needs discoverable references.
-
-### ITEM-architecture-6: Use optional helper scripts for deterministic extraction, not for strategy generation
-
-- **Recommendation:** Bundle small helper scripts for deterministic tasks only: repo inventory, route extraction, metadata/schema extraction, CSV normalization, sitemap parsing, robots parsing, and optional Lighthouse invocation. Prefer Python standard library for portability; use Node only where the target framework or Lighthouse requires it. Scripts should output machine-readable JSON/CSV into `.seo-aeo/runs/<run>/normalized/` or `evidence/`.
-- **Rationale:** Skills can bundle scripts and reference them with `${CLAUDE_SKILL_DIR}`. Deterministic scripts prevent Claude from missing files or hand-parsing large CSVs. Lighthouse CLI can emit JSON/HTML/CSV and audit `seo`, `performance`, `accessibility`, and `best-practices`, but it is lab data and should not replace field Search Console/Core Web Vitals evidence.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/skills and https://github.com/GoogleChrome/lighthouse
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not generate strategic conclusions directly in scripts; keep judgment in Claude’s evidence-grounded reasoning. Do not make Lighthouse mandatory for v1 because it requires Node 22 LTS and a runnable URL/Chrome environment.
-
-### ITEM-architecture-7: Keep tool permissions narrow and make side effects explicit
-
-- **Recommendation:** Use conservative `allowed-tools` in the skill frontmatter, such as `Read`, `Grep`, `Glob`, and tightly scoped `Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*)` or equivalent. Do not pre-approve broad shell, network crawls, or file deletion. Use `disable-model-invocation: true` if the first version writes artifacts or runs scripts automatically; otherwise make automatic invocation read-only and require user approval before writing `.seo-aeo/` outputs.
-- **Rationale:** Claude Code `allowed-tools` pre-approves tools but does not restrict all other tools. Project skills can grant broad tool access after trust, so a reusable SEO skill should minimize implicit permissions. SEO workflows may inspect many files and possibly private CSV exports; explicit side-effect boundaries protect user trust.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/skills
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not use `allowed-tools: Bash(*)` or unrestricted write permissions. Do not let Claude automatically run network crawls, install packages, or modify site code as part of an audit unless the user requests implementation.
-
-### ITEM-architecture-8: Define a normalized evidence model before reports
-
-- **Recommendation:** Normalize findings into a common issue/opportunity schema before writing human reports:
-  - `id`
-  - `type` (`crawlability`, `indexability`, `metadata`, `internal-linking`, `schema`, `cwv`, `content`, `aeo-opportunity`)
-  - `severity` (`critical`, `high`, `medium`, `low`, `info`)
-  - `url_or_route`
-  - `file_refs`
-  - `evidence`
-  - `source_type` (`repo`, `csv`, `api`, `lighthouse`, `user`, `inferred`)
-  - `confidence`
-  - `recommended_fix`
-  - `owner_phase`
-- **Rationale:** SEO/AEO analysis blends repository facts, partial exports, lab reports, and user goals. A normalized evidence model prevents mixing high-confidence source findings with low-confidence opportunities. It also allows CSV outputs for prioritization and Markdown reports for explanation.
+- **Recommendation:** If public distribution through Claude Code plugins is desired, add a plugin manifest inside the existing skill directory and a marketplace manifest at repo root:
+  - `.claude/skills/seo-aeo/.claude-plugin/plugin.json` with `name`, `description`, `repository`, `license`, keywords, and `skills: "./"` so the plugin root is the skill folder itself.
+  - `.claude-plugin/marketplace.json` at repository root listing `seo-aeo` with `source: "./.claude/skills/seo-aeo"`.
+  Validate with `claude plugin validate .` before advertising plugin installation.
+- **Rationale:** Claude Code plugins are recommended for community distribution, versioned releases, and marketplace installation. The plugin reference supports custom skill paths and explicitly allows a skill path that points at a directory containing `SKILL.md` directly, using the skill frontmatter `name` for invocation. This architecture avoids maintaining two copies of the skill while still supporting direct `~/.claude/skills` installation and marketplace-based installation.
 - **Confidence:** MEDIUM
-- **Source:** Synthesis from official docs — https://developers.google.com/search/docs/essentials/technical, https://support.google.com/webmasters/answer/12919797, and https://github.com/GoogleChrome/lighthouse
+- **Source:** Official docs — https://code.claude.com/docs/en/plugins-reference; https://code.claude.com/docs/en/plugin-marketplaces
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not produce only narrative prose; users need sortable issue/opportunity tables. Do not produce only CSV; strategy and caveats need human-readable context.
+- **Alternatives rejected:** Do not create a second committed copy under `plugins/seo-aeo/skills/seo-aeo/`; duplication will drift. Do not rely on symlinks from a plugin directory back into `.claude/skills`; installed plugins are copied to a cache and path references outside the plugin directory are fragile.
 
-### ITEM-architecture-9: Report structured data as two separate layers: Schema.org validity and Google rich-result eligibility
+### ITEM-architecture-4: Use a validation script as the contract between packaging, CI, and releases
 
-- **Recommendation:** The technical report should separate generic schema extraction/validity from Google rich-result eligibility. For each page/template, capture detected JSON-LD/microdata/RDFa where feasible, schema type, visible-content alignment risks, Google-supported rich-result type if applicable, validation status, warnings, and recommended fix.
-- **Rationale:** Google’s structured data docs distinguish rich-result testing from general Schema.org validation. Valid schema alone does not guarantee rich-result eligibility, and Google’s AI feature guidance warns that structured data should match visible page content; there is no special AI schema to add for AEO.
+- **Recommendation:** Add `scripts/validate.sh` as the single local/CI entrypoint. It should run, in order: skill file presence checks, frontmatter/Markdown sanity checks, executable-bit checks for helper scripts if needed, Python tests (`python -m unittest discover -s tests -p 'test_*.py'`), Node tests (`node --test tests/test_external_tools.mjs`), and `claude plugin validate .` when the `claude` CLI is available. The script should skip Claude-specific validation with a clear warning if Claude Code is not installed in CI.
+- **Rationale:** The existing tests already cover the CSV profiler hardening and helper script behavior. A single validation command prevents README, CI, and release checklists from drifting. Claude Code provides `claude plugin validate` to check plugin JSON, skill/agent/command frontmatter, and hook JSON syntax/schema errors.
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/appearance/structured-data and https://developers.google.com/search/docs/appearance/ai-features
+- **Source:** Official docs + codebase — https://code.claude.com/docs/en/plugins-reference; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py`
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not recommend “AEO schema” or hidden machine-only markup. Do not mark a page as rich-result-ready based solely on Schema.org validity.
+- **Alternatives rejected:** Do not make CI depend on an interactive Claude Code session. Do not scatter test commands only across README prose; contributors need one reproducible command.
 
-### ITEM-architecture-10: Treat Core Web Vitals as field-first, lab-assisted evidence
+### ITEM-architecture-5: Split CI into deterministic Python, Node, and repository-validation checks
 
-- **Recommendation:** In reports, separate Core Web Vitals field data from Lighthouse lab diagnostics. If Search Console/CrUX exports are available, report LCP, INP, and CLS against Google thresholds with source/date/device grouping. If only Lighthouse is available, label it “lab diagnostic” and use it for debugging hypotheses, not sitewide performance conclusions.
-- **Rationale:** Google frames Core Web Vitals around real-world user experience: LCP <= 2.5s, INP < 200ms, CLS < 0.1. Lighthouse performance can vary and models a controlled environment; it is useful for diagnostics but not equivalent to field data.
+- **Recommendation:** Add `.github/workflows/ci.yml` with `permissions: contents: read`, triggers on `push` and `pull_request`, and GitHub-hosted Ubuntu runners. Use `actions/checkout`, `actions/setup-python@v5`, and `actions/setup-node@v4`. Test Python helper scripts on at least Python 3.11 and 3.13; test Node helper scripts on Node 20 and 22 or the documented supported range. Run `scripts/validate.sh` or equivalent explicit commands in CI.
+- **Rationale:** The repository has both Python and Node helper scripts and no evidence of external runtime dependencies. GitHub recommends `setup-python` and `setup-node` for language setup and using the same commands that are run locally. Public repositories should keep default workflow token permissions read-only unless write access is required.
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/appearance/core-web-vitals and https://github.com/GoogleChrome/lighthouse
+- **Source:** Official docs — https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-python; https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-nodejs; https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not use one Lighthouse run as proof of Core Web Vitals status. Do not combine field and lab scores into one severity without labeling source and confidence.
+- **Alternatives rejected:** Do not use self-hosted runners for this public repository. Do not use `pull_request_target` for normal tests. Do not grant write-token permissions just to run unit tests.
 
-### ITEM-architecture-11: Make content briefs people-first and evidence-gated
+### ITEM-architecture-6: Keep generated SEO/AEO run artifacts out of the public package
 
-- **Recommendation:** `/seo-aeo brief` should require or derive: target audience, user need, existing URL or proposed URL, evidence sources, SERP/search-data insight if available, original contribution, author/reviewer trust signals, outline, internal links, schema candidates, and QA checklist. If these inputs are missing, Claude should ask questions or produce a draft marked incomplete rather than generating generic content.
-- **Rationale:** Google’s helpful content guidance emphasizes people-first value, original insight/experience, trust, clear “who/how/why,” and avoiding search-engine-first mass content. This project explicitly should not become a generic content generator; briefs should be strategic implementation specs for useful pages.
+- **Recommendation:** Add top-level `.gitignore` rules for `.seo-aeo/`, local analytics/crawler exports, temporary install backups, Python caches, Node caches, and Claude local settings such as `.claude/settings.local.json` if present. Keep tests fixtures intentionally small and synthetic under `tests/fixtures/`.
+- **Rationale:** The skill is designed to analyze private repositories and SEO/analytics exports. Public package contents should include skill code, templates, examples, and synthetic fixtures only. The current `SKILL.md` explicitly warns that raw query/URL/export values may contain sensitive analytics or commercial data and should not be casually committed.
 - **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/fundamentals/creating-helpful-content
+- **Source:** Codebase + official docs — `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md`; https://code.claude.com/docs/en/claude-directory
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not generate full articles by default. Do not target trending keywords without audience relevance. Do not use word-count targets or “AI answer engine hacks” as brief requirements.
+- **Alternatives rejected:** Do not commit `.seo-aeo/runs/` outputs from fictional-project testing. Do not include real GSC/GA4/Screaming Frog exports in public fixtures.
 
-### ITEM-architecture-12: Use subagents only for isolated exploration, not the main orchestration path
+### ITEM-architecture-7: Put public-facing documentation at the root and deeper usage docs under `docs/`
 
-- **Recommendation:** Keep the primary `/seo-aeo` skill inline so it can use the user’s goals and conversation context. Optionally add forked helper skills or custom subagents for large, isolated scans such as “map all routes,” “inspect schema across templates,” or “summarize CSV exports.” Each subagent should return concise findings into the evidence model.
-- **Rationale:** Claude Code skills can run in a forked subagent with `context: fork`, but forked skills do not have access to the full conversation history and only make sense with explicit tasks. Subagents are useful to preserve context during noisy repository exploration, but the final SEO/AEO synthesis needs the user’s business context.
+- **Recommendation:** Use this docs structure:
+  - `README.md` — what the skill does, install quickstart, invocation modes, safety model, test command, support links.
+  - `docs/installation.md` — direct user install, update, uninstall, and optional plugin/marketplace install if enabled.
+  - `docs/usage.md` — mode examples for `audit`, `technical`, `csv`, `aeo`, `content`, and `implement`.
+  - `docs/development.md` — repository layout, local validation, tests, release process.
+  - `docs/security-and-privacy.md` or `SECURITY.md` — analytics export handling and responsible disclosure.
+  Keep skill examples under `.claude/skills/seo-aeo/examples/` because Claude may load them as runtime guidance; keep contributor-oriented explanations under `docs/`.
+- **Rationale:** GitHub community profiles expect README, license, contributing, security, and templates to make a public project usable and safe. Separating runtime examples from repository documentation prevents Claude from loading contributor process details as skill guidance.
 - **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/sub-agents and https://code.claude.com/docs/en/skills
+- **Source:** GitHub docs + official Claude docs — https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories; https://code.claude.com/docs/en/skills
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not run the entire SEO strategist workflow in a forked context; it may lose intake nuance. Do not use subagents for tasks requiring direct user clarification.
+- **Alternatives rejected:** Do not make `.claude/skills/seo-aeo/SKILL.md` double as the public README. Do not place contributor guidance in skill reference files unless Claude should actually follow it during SEO/AEO work.
 
-### ITEM-architecture-13: Detect repo SEO signals at framework/template boundaries
+### ITEM-architecture-8: Add GitHub community files under root and `.github/`
 
-- **Recommendation:** The discovery module should map likely framework conventions before checks: Next.js metadata APIs, Astro content collections, Remix/React Router routes, static `public/robots.txt`, `public/sitemap.xml`, MD/MDX frontmatter, CMS data files, schema components, and build scripts. Findings should point to templates/components as well as generated URLs when possible.
-- **Rationale:** In a repository-centered workflow, the actionable fix is usually in a route template, metadata helper, content collection, or build script rather than an individual rendered URL. Google’s SEO Starter Guide emphasizes site structure, internal links, titles, snippets, images, videos, and duplicate/canonical URLs, all of which often map to shared source-level patterns.
+- **Recommendation:** Add `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `.github/ISSUE_TEMPLATE/feature_request.yml`, `.github/ISSUE_TEMPLATE/skill_behavior.yml`, `.github/pull_request_template.md`, and optionally `.github/dependabot.yml` if dependencies are later added. Issue templates should ask for Claude Code version, install method, operating system, invocation mode, expected behavior, actual behavior, and whether private SEO/analytics data has been redacted.
+- **Rationale:** Public users need clear contribution and vulnerability reporting paths. Skill-specific issue templates reduce accidental disclosure of private analytics exports and make reproductions actionable.
+- **Confidence:** HIGH
+- **Source:** GitHub docs — https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not rely only on GitHub Discussions or ad hoc issue text for support. Do not ask users to paste full private CSV exports into public issues.
+
+### ITEM-architecture-9: Release with explicit local validation before any network-visible action
+
+- **Recommendation:** Add a `RELEASE.md` or release section in `docs/development.md` with this gate: run `scripts/validate.sh`; install to a temporary or actual user skill path; open Claude Code and verify `/seo-aeo help` appears; validate plugin metadata if present; review `git status` for private artifacts; update `CHANGELOG.md`; then ask the maintainer before creating a GitHub repository, pushing commits/tags, or publishing a release.
+- **Rationale:** The project constraint explicitly requires confirmation before network-visible actions. Claude Code plugin versioning depends on either explicit `version` fields or git commit SHAs, so release steps need to say whether a version bump is required. A pre-publish privacy review is necessary because SEO/analytics artifacts are easy to commit accidentally.
+- **Confidence:** HIGH
+- **Source:** Project constraints + official docs — `/Users/cjvana/Documents/GitHub/seoskill/.forge/PROJECT.md`; https://code.claude.com/docs/en/plugins-reference
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not auto-create a public GitHub repo or push tags from packaging scripts. Do not bump a plugin `version` without documenting it in a changelog if explicit versioning is used.
+
+### ITEM-architecture-10: Prefer commit-SHA plugin versioning until the public release cadence is real
+
+- **Recommendation:** If plugin distribution is added during this packaging phase, omit `version` from plugin and marketplace manifests at first, or explicitly document that every released change must bump the manifest version. For a small public skill under active iteration, prefer commit-SHA version resolution initially; switch to explicit SemVer once stable release notes and tags are maintained.
+- **Rationale:** Claude Code resolves plugin versions from `plugin.json`, then marketplace entry, then git commit SHA. If a static `version` is set and not bumped, users will not receive updates even when new commits are pushed. Commit-SHA versioning reduces release-process mistakes while the project is being hardened.
+- **Confidence:** HIGH
+- **Source:** Official docs — https://code.claude.com/docs/en/plugins-reference; https://code.claude.com/docs/en/plugin-marketplaces
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not set `version: 1.0.0` as decoration and forget it. Do not set conflicting versions in both `plugin.json` and `marketplace.json`; `plugin.json` silently wins.
+
+### ITEM-architecture-11: Keep tool permissions conservative and document approval gates as architecture
+
+- **Recommendation:** Keep `SKILL.md` free of broad `allowed-tools` unless a very narrow, audited tool preapproval is required. Document in README and `docs/security-and-privacy.md` that the skill asks before writing artifacts, reading large/private exports, running helper scripts on user data, running ephemeral installs/crawls, editing repo files, or using external services.
+- **Rationale:** Claude Code `allowed-tools` pre-approves tools while a skill is active; it does not restrict all other tools. Public users need to trust that this SEO/AEO skill will not silently mutate repos, run network crawls, or expose private analytics. The existing skill already encodes these side-effect rules, so packaging should preserve and advertise them.
+- **Confidence:** HIGH
+- **Source:** Official docs + codebase — https://code.claude.com/docs/en/skills; `/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md`
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not add `allowed-tools: Bash(*)`, broad write permissions, or automatic network crawls to improve convenience. Do not hide the privacy model only inside the skill prompt.
+
+### ITEM-architecture-12: Use a top-level repository inventory test to enforce package boundaries
+
+- **Recommendation:** Add or extend repository tests to assert required public files exist, runtime skill files are present, install/validation scripts are executable, forbidden generated artifacts are absent, and no real-looking private export files are committed outside `tests/fixtures/`. This can live as `tests/test_repo_inventory.py` or a new `tests/test_public_package.py`.
+- **Rationale:** Public readiness is a structural property, not just documentation. A package-boundary test catches regressions such as moving skill scripts, forgetting `LICENSE`, committing `.seo-aeo` outputs, or shipping install scripts without executable permissions.
 - **Confidence:** MEDIUM
-- **Source:** Official docs plus project synthesis — https://developers.google.com/search/docs/fundamentals/seo-starter-guide
+- **Source:** Codebase + GitHub docs — `/Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py`; https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not audit only rendered pages if the repo is available; that misses root-cause templates. Do not assume eventools.io’s framework until the skill is run inside that repo.
+- **Alternatives rejected:** Do not rely on manual pre-release review alone. Do not overfit inventory tests to every optional docs file before the maintainer chooses final public scope.
 
-### ITEM-architecture-14: Make technical SEO checks canonical/sitemap-aware by design
-
-- **Recommendation:** The technical check pack should include dedicated modules for sitemap generation, canonical signals, redirects, `robots.txt`, and internal-link alignment. Reports should flag conflicts between canonical tags, sitemap URLs, redirects, HTTPS variants, `hreflang`, and internal links. Sitemap checks should verify absolute canonical URLs, UTF-8, size/URL count limits, meaningful `lastmod`, sitemap indexes for large sites, and `robots.txt` discovery.
-- **Rationale:** Google treats redirects, `rel="canonical"`, and sitemap inclusion as canonicalization signals that can stack; conflicting signals create ambiguous preferred URLs. Sitemap guidance has concrete constraints: supported formats, 50MB/50,000 URL limits, absolute canonical URLs, accurate `lastmod`, and ignored `priority`/`changefreq`.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls and https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not treat sitemap presence as sufficient. Do not use `robots.txt`, URL removal, fragments, or `noindex` as canonicalization substitutes.
-
-## Recommended Skill File Architecture
+## Recommended Repository Layout
 
 ```text
-.claude/skills/seo-aeo/
-├── SKILL.md
-├── references/
-│   ├── audit-sequence.md
-│   ├── technical-checks.md
-│   ├── aeo-strategy.md
-│   ├── content-brief-rubric.md
-│   └── data-sources.md
-├── templates/
-│   ├── report.md
-│   ├── technical-issue.csv.md
-│   ├── opportunity.csv.md
-│   └── content-brief.md
-├── examples/
-│   └── sample-run.md
-└── scripts/
-    ├── discover_site.py
-    ├── extract_routes.py
-    ├── extract_metadata.py
-    ├── parse_sitemap.py
-    ├── parse_robots.py
-    └── normalize_gsc_csv.py
-```
-
-## Recommended Run Artifact Architecture
-
-```text
-.seo-aeo/runs/<session-or-timestamp>/
-├── manifest.json
-├── inputs/
-├── normalized/
-│   ├── search_console_performance.csv
-│   ├── pages.csv
-│   └── lighthouse.json
-├── evidence/
-│   ├── repo_inventory.json
-│   ├── route_map.json
-│   ├── metadata_map.json
-│   ├── internal_links.json
-│   ├── schema_extracts.json
-│   ├── robots_findings.json
-│   └── sitemap_findings.json
-├── reports/
-│   ├── seo-audit.md
-│   ├── technical-seo.md
-│   ├── aeo-strategy.md
-│   ├── issues.csv
-│   └── opportunities.csv
-├── briefs/
-└── logs/
+seoskill/
+├── .claude/
+│   └── skills/
+│       └── seo-aeo/                 # canonical standalone skill source
+│           ├── .claude-plugin/       # optional plugin manifest for marketplace compatibility
+│           │   └── plugin.json
+│           ├── SKILL.md
+│           ├── workflows/
+│           ├── reference/
+│           ├── templates/
+│           ├── examples/
+│           └── scripts/
+├── .claude-plugin/                   # optional marketplace catalog, not skill runtime
+│   └── marketplace.json
+├── .github/
+│   ├── workflows/ci.yml
+│   ├── ISSUE_TEMPLATE/
+│   └── pull_request_template.md
+├── docs/
+│   ├── installation.md
+│   ├── usage.md
+│   ├── development.md
+│   └── security-and-privacy.md
+├── scripts/
+│   ├── install.sh
+│   ├── update.sh
+│   ├── uninstall.sh
+│   └── validate.sh
+├── tests/
+│   ├── fixtures/                     # synthetic only
+│   ├── test_profile_csv.py
+│   ├── test_repo_inventory.py
+│   └── test_external_tools.mjs
+├── README.md
+├── LICENSE
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── SECURITY.md
+├── SUPPORT.md
+├── CHANGELOG.md
+└── .gitignore
 ```
 
 ## Confidence Summary
 
 | Item ID | Level | Source Type | URL/Reference |
 |---------|-------|-------------|---------------|
-| ITEM-architecture-1 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
+| ITEM-architecture-1 | HIGH | Official docs + codebase | https://code.claude.com/docs/en/skills; /Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md |
 | ITEM-architecture-2 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
-| ITEM-architecture-3 | HIGH | Official docs | https://support.google.com/webmasters/answer/12919797; https://developers.google.com/webmaster-tools/v1/searchanalytics/query |
-| ITEM-architecture-4 | HIGH | Official docs | https://developers.google.com/search/docs/appearance/ai-features; https://developers.google.com/search/docs/essentials/technical |
-| ITEM-architecture-5 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
-| ITEM-architecture-6 | HIGH | Official docs | https://code.claude.com/docs/en/skills; https://github.com/GoogleChrome/lighthouse |
-| ITEM-architecture-7 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
-| ITEM-architecture-8 | MEDIUM | Synthesis from official docs | https://developers.google.com/search/docs/essentials/technical; https://support.google.com/webmasters/answer/12919797; https://github.com/GoogleChrome/lighthouse |
-| ITEM-architecture-9 | HIGH | Official docs | https://developers.google.com/search/docs/appearance/structured-data; https://developers.google.com/search/docs/appearance/ai-features |
-| ITEM-architecture-10 | HIGH | Official docs | https://developers.google.com/search/docs/appearance/core-web-vitals; https://github.com/GoogleChrome/lighthouse |
-| ITEM-architecture-11 | HIGH | Official docs | https://developers.google.com/search/docs/fundamentals/creating-helpful-content |
-| ITEM-architecture-12 | HIGH | Official docs | https://code.claude.com/docs/en/sub-agents; https://code.claude.com/docs/en/skills |
-| ITEM-architecture-13 | MEDIUM | Official docs plus project synthesis | https://developers.google.com/search/docs/fundamentals/seo-starter-guide |
-| ITEM-architecture-14 | HIGH | Official docs | https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls; https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap |
+| ITEM-architecture-3 | MEDIUM | Official docs | https://code.claude.com/docs/en/plugins-reference; https://code.claude.com/docs/en/plugin-marketplaces |
+| ITEM-architecture-4 | HIGH | Official docs + codebase | https://code.claude.com/docs/en/plugins-reference; /Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py; /Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs; /Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py |
+| ITEM-architecture-5 | HIGH | Official docs | https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-python; https://docs.github.com/en/actions/use-cases-and-examples/building-and-testing/building-and-testing-nodejs; https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions |
+| ITEM-architecture-6 | HIGH | Codebase + official docs | /Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md; https://code.claude.com/docs/en/claude-directory |
+| ITEM-architecture-7 | HIGH | GitHub docs + official Claude docs | https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories; https://code.claude.com/docs/en/skills |
+| ITEM-architecture-8 | HIGH | GitHub docs | https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories |
+| ITEM-architecture-9 | HIGH | Project constraints + official docs | /Users/cjvana/Documents/GitHub/seoskill/.forge/PROJECT.md; https://code.claude.com/docs/en/plugins-reference |
+| ITEM-architecture-10 | HIGH | Official docs | https://code.claude.com/docs/en/plugins-reference; https://code.claude.com/docs/en/plugin-marketplaces |
+| ITEM-architecture-11 | HIGH | Official docs + codebase | https://code.claude.com/docs/en/skills; /Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md |
+| ITEM-architecture-12 | MEDIUM | Codebase + GitHub docs | /Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py; https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/about-community-profiles-for-public-repositories |

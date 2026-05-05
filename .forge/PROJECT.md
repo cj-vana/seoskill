@@ -1,89 +1,72 @@
 # Forge Project
 
 ## Description
-Build a reusable Claude Code skill for SEO/AEO strategy and technical SEO workflows, inspired by the Agensi post but not implemented as a generic content generator. The skill should help Claude act as an SEO strategist, AEO/content opportunity analyst, technical SEO auditor, and content brief engine when working in a website repository such as eventools.io.
+Install the completed `seo-aeo` Claude Code skill on this machine as a user-level skill and prepare this workspace as a public-ready repository. The repo should be as complete as possible for public use: CI, README, contributing guidance, license/security/community docs, issue/PR templates, test commands, and any packaging/install scripts needed to make the skill easy to install and maintain.
 
-The user wants this created in the current `/Users/cjvana/Documents/GitHub/seoskill` workspace as a Claude skill that can later be used while working in the eventools.io repo. It should support repository analysis plus CSV exports when available, but the exact workflow is intentionally open and should be shaped through questions.
+The existing skill is already implemented under `.claude/skills/seo-aeo/`. This Forge run should include the current uncommitted CSV-profiler hardening fixes from fictional-project testing, then package and validate the repository for local installation and public sharing.
 
 ## Constraints
-- Deliverable should be a Claude Code skill, not a standalone SaaS product.
-- Hybrid deliverable: skill documentation/workflow plus any supporting code/templates needed for practical use.
-- Should cover all core areas if feasible: SEO audit, AEO strategy, technical SEO, content engine/briefs, schema/indexing/Core Web Vitals guidance.
-- First data-source direction: repository plus CSV exports, with uncertainty about exact source formats.
-- Avoid blindly copying the poster's approach; design a more reusable, repo-centered workflow.
+- Deliverable should be hybrid: code/config/scripts plus public-facing documentation.
+- Install target is user-level Claude skills on this machine.
+- Go as deep as possible on public repository readiness.
+- Confirm before network-visible actions such as creating a GitHub repo, pushing commits, or publishing releases.
+- Include the existing uncommitted GA4/GSC CSV profiler fixes in this work.
+- Preserve the existing skill behavior: analysis-first, approval-gated external tools and repo edits, evidence-gated content output, and no invented SEO/AEO metrics.
 
 ## Context
-- Greenfield/Brownfield: Greenfield workspace for a reusable skill, intended for use in existing website repos later.
-- Platform: Claude Code skill usable from local repositories; target usage includes eventools.io.
+- Greenfield/Brownfield: Brownfield packaging of an already-built skill repository.
+- Platform: macOS local machine, Claude Code user skill installation, public GitHub-style repository readiness.
 - Deliverable type: hybrid
 - Date: 2026-05-05
 
 ## Intake Q&A
 
-### Where should this Forge run target the eventools.io codebase?
-The user initially said they think they want this to be a skill usable while working in the repo, and that the repo is in the GitHub folder.
+### What kind of deliverable should this Forge run produce?
+Hybrid: package/install the existing skill plus add public-repo docs, CI, and contributor files.
 
-### What kind of deliverable should this be?
-Hybrid.
+### How should the skill be installed on this machine?
+User skill: install/copy it into the user-level Claude skills location so it is available across local repos.
 
-### What should the first useful version do for eventools.io?
-All of the suggested areas if feasible: SEO audit CLI/workflow, content engine, technical SEO, and strategy cockpit.
+### How far should public repository work go?
+As deep as possible: prepare the repository comprehensively for public use and be ready to create/push a public repo, but still ask before actual network-visible GitHub actions.
 
-### Which data sources should the workflow support first?
-The user was unsure.
-
-### Which local repo should receive the reusable SEO/AEO Claude skill and Forge artifacts?
-After discovering nearby eventools directories, the user chose to stay in the current `seoskill` workspace.
-
-### What shape should the skill take?
-A Claude skill.
-
-### What should the first version assume it has available?
-Repository plus CSV exports.
+### What should happen to the existing uncommitted CSV-profiler fixes?
+Include them in this packaging Forge run.
 
 ## Deep Questioning Decisions
 
-### MVP scope
-Deep automation. V1 should be more than a shallow report-only skill and should include helper automation where it materially improves SEO/AEO workflows.
+### License
+Use MIT for the public repository.
 
-### CSV/export support
-All common tools. V1 should explicitly understand common exports from Google Search Console, GA4, Screaming Frog/Sitebulb-style crawlers, Ahrefs, Semrush, and generic/custom CSVs.
+### Installer overwrite behavior
+If `~/.claude/skills/seo-aeo/` already exists, the installer should back it up and replace it by default. Backups must be scoped to the exact `seo-aeo` skill target, not broader Claude configuration.
 
-### Target repo edit policy
-Analysis first. The skill should produce reports, queues, briefs, and implementation plans by default. It should only edit a target website repository when the user explicitly requests implementation after reviewing findings.
+### Actual local install
+This Forge run should perform the actual user-level install on this machine after validation and dry-run checks pass.
 
-### Artifact location
-Generated artifacts should live under `.seo-aeo/runs/<timestamp-or-session>/` in the target repository.
+### Plugin or marketplace metadata
+Defer Claude Code plugin/marketplace metadata. Support direct user-level skill install for this release.
 
-### Business goal priority
-Cleanup first. The skill should prioritize technical SEO debt, indexability, structured data, crawler access, and site health before growth/content expansion.
+### CI strictness
+Use maximum practical CI strictness: tests, validation, installer dry-run, linting, markdown checks, and packaging-boundary checks where feasible.
 
-### Market and language assumptions
-Ask per run. The skill should ask for market/language/localization context instead of assuming US English or a single market.
+### CI network policy
+CI may install validation tools and use setup actions, but must not run live SEO crawls, external site audits, paid tools, or hidden networked skill behavior.
 
-### AEO focus
-All major AEO surfaces: Google AI features, ChatGPT/Perplexity-style answer-engine discovery, general answer-readiness, AI crawler policy, and `llms.txt` readiness.
+### Public examples
+Ship minimal examples only: invocation snippets and existing synthetic fixtures/examples. Do not add generated run artifacts or real analytics/search exports.
 
-### llms.txt policy
-Core artifact. V1 should audit and generate `llms.txt` guidance/templates as part of the AEO workflow.
+### Issue attachments
+Issue templates may allow attachments, but docs should still warn users to avoid posting secrets or sensitive analytics/customer data.
 
-### Helper dependency posture
-Both Python and Node helpers are acceptable.
+### Release/package artifact
+Do not build a release zip/tar artifact in v1. Use direct clone/manual copy and installer scripts.
 
-### External tool handling
-Install tools, but via ephemeral tooling. V1 should provide/install-run workflows using ephemeral commands such as `npx`, `uvx`, temporary environments, or tool-specific commands, without modifying target repo dependencies or lockfiles by default.
+### Public repo identity
+Use `cjvana/seoskill` as the public-facing repository identity in docs.
 
-### Skill name
-Use `.claude/skills/seo-aeo/` for `/seo-aeo` invocation.
+### Support and security
+Use GitHub-first support: GitHub issues/discussions-style guidance for support and GitHub private vulnerability reporting/security advisory guidance for security reports.
 
-### Default outputs
-Generate Markdown reports, CSV issue/opportunity queues, and content brief artifacts.
-
-### Content-generation boundary
-Full content engine. The skill may produce full draft content when requested as part of the workflow, while still requiring evidence, differentiation, and quality gates to avoid generic AI slop.
-
-### Privacy/redaction
-No redaction by default. The skill may include raw query/URL/export values in local run artifacts, while still warning users not to commit sensitive exports or artifacts unless they intentionally choose to.
-
-### Examples/evals
-Include examples/evals. V1 should include 3-5 scenarios covering technical audit, CSV opportunity analysis, AEO/llms.txt, external tool workflows, and content generation.
+### CSV profiler shareable output
+Keep current sample-row behavior and document warnings. Do not change the default to zero sample rows.

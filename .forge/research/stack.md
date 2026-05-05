@@ -1,110 +1,130 @@
-# Stack Research: Claude Code SEO/AEO Skill
+# Stack Research: Public Packaging for `seo-aeo` Claude Code Skill
 
-Project: reusable Claude Code skill for repo-centered SEO/AEO strategy, technical SEO audits, CSV-assisted analysis, content briefs, schema/indexing/Core Web Vitals guidance.
+Project: package an existing Claude Code skill under `.claude/skills/seo-aeo/`, install it as a user-level skill on macOS, include current CSV-profiler hardening fixes, and prepare the repository for public GitHub-style use without changing the skill's safety posture.
 
 Checked: 2026-05-05
 
-### ITEM-stack-1: Package as a Claude Code project skill with a concise `SKILL.md` entrypoint
+### ITEM-stack-1: Keep standalone Claude Code skill layout as the canonical source
 
-- **Recommendation:** Build the deliverable as `.claude/skills/seo-aeo-strategist/SKILL.md` plus one-level supporting files (`workflows/`, `templates/`, `reference/`, `scripts/`). Keep `SKILL.md` as the routing layer and under 500 lines; install later by copying the skill directory to `~/.claude/skills/seo-aeo-strategist/` or by using it as a project skill in target repos.
-- **Rationale:** Claude Code skills are filesystem artifacts with `SKILL.md` as the required entrypoint. Official Claude Code docs state skills can live at personal (`~/.claude/skills/<skill-name>/SKILL.md`) or project (`.claude/skills/<skill-name>/SKILL.md`) scope, and supporting files are optional. Anthropic best practices emphasize progressive disclosure: only metadata is preloaded, `SKILL.md` loads when relevant, and reference files/scripts are accessed on demand. This is exactly the right packaging model for a reusable SEO strategist workflow that must stay lightweight but still contain detailed audit rubrics and brief templates.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/skills; https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not build a standalone CLI/SaaS or a single huge prompt file. A standalone product adds deployment/auth/storage concerns the user explicitly does not need; a monolithic `SKILL.md` wastes context and makes Claude less likely to navigate task-specific guidance correctly.
-
-### ITEM-stack-2: Use markdown-first workflows and templates as the core stack, not a framework
-
-- **Recommendation:** Treat the “tech stack” as a documentation-driven skill: `SKILL.md` routes to focused markdown files such as `workflows/seo-audit.md`, `workflows/aeo-opportunity-analysis.md`, `workflows/technical-seo.md`, `workflows/content-brief.md`, `templates/audit-report.md`, `templates/content-brief.md`, and `reference/data-sources.md`. Use scripts only for deterministic file/CSV profiling, not for strategic reasoning.
-- **Rationale:** Skill authoring guidance says Claude is already capable and skill content should add the missing procedure, constraints, templates, and domain conventions. SEO/AEO strategy requires judgment across codebase context, Search Console data, crawl exports, SERP/AEO opportunities, and business goals; trying to encode that as a rigid app/framework would reduce adaptability. Markdown workflows give Claude enough structure while preserving flexibility for unknown eventools.io data formats.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not introduce React/Next.js, a database-backed dashboard, or a generic content generator. Those would shift the project away from a Claude Code skill and toward a product surface the user did not request.
-
-### ITEM-stack-3: Add one small Python 3 stdlib CSV profiler/normalizer script
-
-- **Recommendation:** Include a single `scripts/profile_csv.py` written for Python 3.10+ using only the standard library (`csv`, `json`, `argparse`, `pathlib`, `statistics`, `collections`). The script should inspect one or more CSV/TSV files, detect dialect heuristically, normalize headers, report row counts/sample columns/null-like values, identify likely export type (GSC, Screaming Frog, generic keyword/backlink/crawl export), and output JSON/Markdown summaries for Claude to consume.
-- **Rationale:** CSV parsing is deterministic and error-prone enough to warrant a script, but not complex enough to justify pandas/DuckDB as default dependencies. Python’s `csv.DictReader` maps rows by headers, `Sniffer` can guess dialects, `newline=''` is required for correct handling of quoted embedded newlines, `field_size_limit()` handles very long SEO fields, and `restkey`/`restval` support ragged rows. A profiler lets Claude avoid guessing column meanings from raw files and keeps potentially large exports out of model context.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://docs.python.org/3/library/csv.html
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not require pandas/openpyxl/duckdb by default. They are useful for heavy analysis, but they add installation friction and version-management overhead. Do not ask Claude to manually parse large CSVs in context; that is slow, lossy, and increases the chance of hallucinated column semantics.
-
-### ITEM-stack-4: Make CSV support schema-flexible for Search Console and Screaming Frog exports
-
-- **Recommendation:** Design CSV ingestion around loose column detection and data-source notes rather than fixed schemas. Support at minimum: Google Search Console performance exports (`queries`, `pages`, `countries`, `devices`, `search appearance`, `dates` style tabs/CSVs) and Screaming Frog SEO Spider exports (Internal, External, Response Codes, Page Titles, Meta Description, H1/H2, Images, Directives, Canonicals, Structured Data, Inlinks/Outlinks bulk exports). The script should preserve unknown columns and emit warnings instead of failing when columns differ.
-- **Rationale:** Google confirms Search Console report exports are based on the current view, include chart/table data, and CSV exports may be capped/truncated (notably 1,000 row examples for many report exports), so aggregating rows can mislead. Screaming Frog exports many tabs, filters, and bulk datasets to CSV/Excel/Sheets; columns differ by tab and configuration. A flexible profiler is safer than hard-coded importers.
-- **Confidence:** HIGH
-- **Source:** Official docs — https://support.google.com/webmasters/answer/12919797; https://developers.google.com/search/blog/2020/02/data-export; https://www.screamingfrog.co.uk/seo-spider/user-guide/general/; https://www.screamingfrog.co.uk/seo-spider/user-guide/tabs/
-- **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not promise complete Search Console analysis from manual CSV exports alone; exports can be representative/truncated. Do not assume a single Screaming Frog column set; crawl mode, filters, custom extraction, rendering, and export type change columns.
-
-### ITEM-stack-5: Use repo-local inspection through Claude Code tools; avoid bundling a crawler initially
-
-- **Recommendation:** Rely on Claude Code’s existing repo tools (`Read`, `Grep`, `Glob`/shell equivalents, and limited `Bash` commands when approved) to inspect frameworks, routes, metadata, sitemap/robots files, schema, redirects/config, content files, and build scripts. The skill should instruct Claude to first identify the project stack and only run repo-local commands that already exist (`npm run build`, `npm run lint`, framework-specific route inspection) when useful and safe.
-- **Rationale:** The target workflow happens inside website repositories such as eventools.io. Claude Code already provides filesystem and shell access; bundling a custom crawler duplicates functionality and risks network side effects. A repo-centered skill should prioritize static inspection of source, configuration, generated metadata patterns, and existing project scripts before live crawling.
+- **Recommendation:** Keep `.claude/skills/seo-aeo/` as the canonical skill source and install it by copying that directory to `~/.claude/skills/seo-aeo/`. Validate that `SKILL.md` has frontmatter, a concise description, supporting files under `workflows/`, `reference/`, `templates/`, `examples/`, and helper scripts under `scripts/`.
+- **Rationale:** Claude Code skills are directory-based packages with `SKILL.md` as the required entrypoint. Official docs define personal skills at `~/.claude/skills/<skill-name>/SKILL.md` and project skills at `.claude/skills/<skill-name>/SKILL.md`; the current repository already matches the project-skill convention. The public repo should therefore make installation a deterministic filesystem copy rather than inventing a package registry or runtime service.
 - **Confidence:** HIGH
 - **Source:** Official docs — https://code.claude.com/docs/en/skills
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not ship a Node/Playwright crawler as a default dependency. Browser automation is powerful but heavier, may require browser installation, and is unnecessary for the first useful version of a repo-centered SEO skill.
+- **Alternatives rejected:** Do not move the skill into an application framework or package it as an npm/PyPI runtime dependency. That adds install friction and does not match Claude Code's native skill discovery model.
 
-### ITEM-stack-6: Keep Lighthouse/PageSpeed as optional external evidence, not bundled runtime
+### ITEM-stack-2: Use plugin packaging only if marketplace distribution becomes a goal
 
-- **Recommendation:** Include workflow guidance for optional Lighthouse/PageSpeed/Core Web Vitals analysis, but do not bundle Lighthouse as a dependency. If the target repo already has Lighthouse, Playwright, WebPageTest, CrUX/PageSpeed data, or CI performance reports, instruct Claude to read those outputs. If not, ask before installing or running Lighthouse; document that Lighthouse CLI requires Node and Chrome in local workflows.
-- **Rationale:** Core Web Vitals guidance is part of the requested skill, but running audits is environment-sensitive and can be slow/flaky. Official Lighthouse materials cover CLI/Node/PageSpeed usage, and current npm docs indicate the CLI requires Node 18.20+ and Google Chrome. Making Lighthouse optional keeps the skill lightweight while still allowing evidence-based performance recommendations when data exists.
+- **Recommendation:** For this Forge run, ship a standalone user-level installer and document optional future plugin conversion. Do not duplicate the skill into a plugin tree unless the user wants `/seo-aeo:...` namespaced plugin installation or marketplace distribution.
+- **Rationale:** Claude Code docs distinguish standalone `.claude/` configuration for personal/project skills from plugins for versioned community/team distribution via marketplaces. Plugins are excellent for marketplace updates and conflict-free namespacing, but they require `.claude-plugin/plugin.json`, a root `skills/` tree, and different invocation names. The project's explicit install target is user-level `~/.claude/skills/`, so standalone is the simpler, lower-risk v1 package.
+- **Confidence:** HIGH
+- **Source:** Official docs — https://code.claude.com/docs/en/plugins; https://code.claude.com/docs/en/plugin-marketplaces
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not maintain two hand-edited copies of the skill (`.claude/skills/seo-aeo` and `skills/seo-aeo`) because drift would break public trust. If plugin distribution is later chosen, generate or relocate the layout deliberately.
+
+### ITEM-stack-3: Require only Python 3.10+ and Node.js 20+ for maintainers
+
+- **Recommendation:** Document Python 3.10+ and Node.js 20+ as maintainer/test requirements; keep the runtime scripts compatible with newer Python 3.13/3.14 and Node 22/24. Keep end-user skill usage markdown-first so users only need Python/Node when running bundled helper scripts or repository tests.
+- **Rationale:** The current helper scripts are Python standard-library scripts plus one ESM Node helper. Python 3.13 and 3.14 are supported bugfix branches in 2026, but requiring the newest Python would reduce portability. Node's built-in `node:test` is stable since Node 20, which is enough for the existing MJS tests without adding Jest/Vitest.
 - **Confidence:** MEDIUM
-- **Source:** Official docs/search — https://developer.chrome.com/docs/lighthouse/overview/; https://www.npmjs.com/package/lighthouse; https://github.com/GoogleChrome/lighthouse
+- **Source:** Official docs/search + codebase — https://devguide.python.org/versions/; https://nodejs.org/api/test.html; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs`
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not add `lighthouse` to a package manifest or require Chrome/Node as part of skill installation. Do not infer real Core Web Vitals from static code alone; use static findings as hypotheses and ask for CrUX/GSC/PageSpeed/Lighthouse evidence when decisions depend on field or lab performance.
+- **Alternatives rejected:** Do not require pandas, DuckDB, Playwright, Jest, or a Node package install for baseline validation. The skill should remain usable in locked-down website repositories and easy to audit.
 
-### ITEM-stack-7: Avoid `allowed-tools` broad grants in the first version
+### ITEM-stack-4: Use standard-library test runners as the default test stack
 
-- **Recommendation:** Omit `allowed-tools` initially, or use only narrow read/profile commands if later proven necessary. The skill should ask Claude to request approval before running scripts or shell commands, especially in third-party website repos.
-- **Rationale:** Claude Code supports `allowed-tools` in skill frontmatter, but docs clarify it pre-approves tools while the skill is active and does not restrict other tools. Project skills with broad tool grants require trust review because a skill can grant itself broad access. An SEO skill will inspect unknown repos and potentially untrusted CSVs, so conservative permissions are the safer default.
+- **Recommendation:** Add repository scripts/commands that run `python3 -m unittest discover -s tests -p 'test_*.py'` for Python helpers and `node --test tests/*.mjs` for Node helpers. Keep pytest as a future upgrade only if fixtures/parametrization become materially more complex.
+- **Rationale:** The existing tests already use `unittest` and `node:test`, so the public repo can run meaningful validation with zero package installation. Node's test runner is stable and exits non-zero on failures; Python's unittest is bundled. This matches the goal of public maintainability with minimal supply-chain surface.
 - **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/skills
+- **Source:** Official docs + codebase — https://nodejs.org/api/test.html; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs`
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not include broad grants such as `allowed-tools: Bash(*)` or automatic shell injection commands. They increase risk without materially improving the strategist workflow.
+- **Alternatives rejected:** Do not introduce pytest, tox, Jest, or Vitest for v1. They are good tools, but here they mainly add dependency management rather than coverage.
 
-### ITEM-stack-8: Use no persistent database; write generated artifacts as local Markdown/JSON/CSV files
+### ITEM-stack-5: Add Ruff and syntax checks, not a broad formatter/toolchain
 
-- **Recommendation:** Store outputs as repo-local artifacts only when the user asks, using paths such as `seo-audit.md`, `seo-opportunities.csv`, `content-briefs/<slug>.md`, or `.seo-skill/analysis.json` in the target repo. The skill repository itself should not include a database or service.
-- **Rationale:** The deliverable is a reusable Claude Code skill, not an application. SEO analysis artifacts are naturally document-based and should be reviewable in git. JSON summaries from scripts are enough for intermediate machine-readable state; Markdown and CSV are enough for human deliverables and stakeholder handoff.
+- **Recommendation:** Add Ruff for Python lint/format checking via `ruff check .` and `ruff format --check .`, plus `python3 -m py_compile` or test execution for syntax coverage. For JavaScript, use `node --check .claude/skills/seo-aeo/scripts/external_tools.mjs` and `node --test`; avoid ESLint unless JS surface area grows.
+- **Rationale:** Ruff is current, fast, configurable in `pyproject.toml`, and its official CI commands are non-mutating when run with `--check`. The repository has small Python scripts and one Node script, so Ruff plus built-in Node checks gives enough quality signal without creating package-lock churn.
 - **Confidence:** HIGH
-- **Source:** Official docs — https://code.claude.com/docs/en/skills; project constraints
+- **Source:** Official docs — https://docs.astral.sh/ruff/configuration/; https://nodejs.org/api/test.html
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not use SQLite/Postgres/vector databases for v1. They add state-management and cleanup problems, and the project has no requirement for persistent multi-site analytics.
+- **Alternatives rejected:** Do not add Black+Flake8+isort stacks or ESLint/Prettier for a tiny helper-script repo. Use one Python tool and built-in Node validation first.
 
-### ITEM-stack-9: Use Python 3.10+ as the only runtime requirement, with Python 3.14 compatibility but not exclusivity
+### ITEM-stack-6: Use `pyproject.toml` for tool configuration, not Python distribution packaging
 
-- **Recommendation:** Target Python 3.10+ for bundled helper scripts and test on the local `python3`. Use only syntax and standard-library APIs available across 3.10–3.14. Document Python as optional but recommended: the skill can still run as pure markdown if no CSV profiling is needed.
-- **Rationale:** Python is the most appropriate lightweight runtime for safe local CSV/file profiling, and standard-library-only scripts avoid package installation. Python 3.14 is current and in bugfix status in 2026, but requiring the newest interpreter would reduce portability on developer machines and CI images. Python 3.10+ is a pragmatic floor for type hints and modern stdlib behavior without being aggressive.
+- **Recommendation:** Add a minimal `pyproject.toml` for `[tool.ruff]` configuration and, if pytest is later adopted, pytest config. Do not add a build backend or publishable `[project]` package unless the helper scripts are converted into an installable Python CLI.
+- **Rationale:** Modern Python tooling supports `pyproject.toml` for tool config, but this repository's actual deliverable is a Claude Code skill directory, not a Python package. Avoiding wheel metadata prevents users from confusing the install path (`~/.claude/skills/seo-aeo`) with a Python package install.
 - **Confidence:** MEDIUM
-- **Source:** Official docs/search — https://docs.python.org/3/library/csv.html; https://devguide.python.org/versions/; https://www.python.org/downloads/release/python-3144/
+- **Source:** Official docs — https://packaging.python.org/en/latest/guides/writing-pyproject-toml/; https://docs.pytest.org/en/stable/reference/customize.html; https://docs.astral.sh/ruff/configuration/
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not require Node as the primary runtime just because many website repos are JavaScript-based. Do not require Python 3.14 specifically; compatibility matters more than newest-version features for a helper script.
+- **Alternatives rejected:** Do not publish to PyPI or require `pip install .` for skill installation. That would install Python metadata while leaving Claude Code's skill discovery untouched.
 
-### ITEM-stack-10: Package optional evaluations as lightweight prompt scenarios, not a test framework
+### ITEM-stack-7: Add macOS-friendly shell install, uninstall, and validation scripts
 
-- **Recommendation:** Include a small `evals/` or `examples/` directory with 3–5 markdown scenarios: repo-only audit, GSC CSV opportunity analysis, Screaming Frog crawl triage, technical SEO issue prioritization, and content brief generation. Each scenario should define inputs, expected behavior, and acceptance checks. Do not add a custom evaluation runner until repeated manual testing shows value.
-- **Rationale:** Anthropic recommends building evaluations before extensive documentation and testing skills with realistic usage. For this project, evaluation scenarios will reveal whether Claude activates the skill, asks for the right data, and avoids generic content generation. A markdown rubric is enough for v1 and keeps the repo dependency-free.
+- **Recommendation:** Add `scripts/install-user-skill.sh`, `scripts/uninstall-user-skill.sh`, and `scripts/validate-skill.sh` using Bash or POSIX shell. The installer should copy `.claude/skills/seo-aeo/` to `${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}/seo-aeo`, create parents, refuse to overwrite by default, support `--force` and `--dry-run`, and avoid network calls.
+- **Rationale:** The install target is local user-level Claude Code skills on macOS. A transparent shell script is easiest for users to inspect, works without package managers, and aligns with Claude Code's documented filesystem locations. Validation should check `SKILL.md`, required subdirectories, script executability/importability, and that no generated `.seo-aeo` artifacts or private exports are included.
 - **Confidence:** HIGH
-- **Source:** Official docs — https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+- **Source:** Official docs + project constraints — https://code.claude.com/docs/en/skills; project prompt install target
 - **Checked:** 2026-05-05
-- **Alternatives rejected:** Do not build a bespoke automated eval harness first. The unknowns are workflow and data-source fit, not algorithmic pass/fail behavior.
+- **Alternatives rejected:** Do not use curl-pipe-shell, Homebrew, npm global installs, or Python entry points for v1. They add network visibility, platform assumptions, or unrelated package infrastructure.
+
+### ITEM-stack-8: Use GitHub Actions with Python and Node matrices plus install validation
+
+- **Recommendation:** Add `.github/workflows/ci.yml` that runs on pull requests and pushes: checkout, setup Python, setup Node, run Ruff checks, Python unittest, Node test, skill validation, and a dry-run/local temp install test. Use `permissions: contents: read` by default and avoid secrets.
+- **Rationale:** GitHub Actions official docs recommend checkout, `setup-python`, explicit Python versions, dependency caching when dependencies exist, and running normal project test commands. `actions/setup-python@v6` and `actions/setup-node@v6` are current major releases from the official action repos. This repo has no package dependencies, so CI can be fast and deterministic while proving the public install path works.
+- **Confidence:** HIGH
+- **Source:** Official docs — https://docs.github.com/actions/guides/building-and-testing-python; https://github.com/actions/setup-python; https://github.com/actions/setup-node
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not add deployment jobs, release publishing, or workflows that call external SEO tools by default. Those create network-visible side effects and do not validate the skill package itself.
+
+### ITEM-stack-9: Add security automation appropriate for a public repo
+
+- **Recommendation:** Add Dependabot for `github-actions` updates and consider an OpenSSF Scorecard workflow after the repo is public. Keep workflow token permissions read-only unless a job explicitly needs more, treat PR inputs as untrusted, and avoid secrets in CI.
+- **Rationale:** GitHub's Actions security guidance emphasizes least-privilege `GITHUB_TOKEN`, careful third-party action use, safe PR handling, and script-injection precautions. Dependabot supports `package-ecosystem: github-actions` with weekly schedules. Scorecard gives public repositories automated security-health checks, but it is most useful once the repository exists on GitHub.
+- **Confidence:** HIGH
+- **Source:** Official docs — https://docs.github.com/en/actions/reference/security/secure-use; https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuring-dependabot-version-updates; https://scorecard.dev/
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not require secret-bearing workflows, publishing tokens, or self-hosted runners. Do not run Scorecard locally as a substitute for repo hygiene; use it as an ongoing public-repo signal.
+
+### ITEM-stack-10: Use GitHub community health files and issue forms
+
+- **Recommendation:** Add `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `LICENSE`, `.github/ISSUE_TEMPLATE/*.yml`, `.github/ISSUE_TEMPLATE/config.yml`, and `.github/PULL_REQUEST_TEMPLATE.md`. Use structured issue forms for bug reports, skill behavior reports, and feature requests.
+- **Rationale:** GitHub recognizes issue templates/forms under `.github/ISSUE_TEMPLATE`, PR templates under `.github`/root/docs, and security policies via `SECURITY.md`. For a public AI-assistant skill, structured templates should ask for Claude Code version, install method, OS, command/mode, expected vs actual behavior, and whether logs/exports contain private analytics data.
+- **Confidence:** HIGH
+- **Source:** Official docs — https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates; https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not rely on a bare README alone. Public contributors need clear safety boundaries, vulnerability reporting, and reproducible bug intake.
+
+### ITEM-stack-11: Keep docs Markdown-only; add lightweight markdown/shell linting if scripts are added
+
+- **Recommendation:** Use plain Markdown docs in the repository instead of a docs site generator. Optionally add markdownlint-cli2 for `.md` files and ShellCheck for installer scripts in CI once those files exist.
+- **Rationale:** The deliverable is consumed directly in GitHub and Claude Code, so a static docs site adds maintenance without improving installation. Markdown linting and ShellCheck catch public-repo polish issues and shell installer mistakes while staying lightweight.
+- **Confidence:** MEDIUM
+- **Source:** Official/project docs — https://github.com/DavidAnson/markdownlint-cli2; https://github.com/koalaman/shellcheck; project deliverable constraints
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not add Docusaurus, MkDocs, or VitePress for v1. A docs site would create Node/Python dependency trees unrelated to skill quality.
+
+### ITEM-stack-12: Package release artifacts as deterministic zip archives, not published packages
+
+- **Recommendation:** Add a `scripts/package-skill.py` or `scripts/package-skill.sh` that creates `dist/seo-aeo-skill.zip` containing exactly the `seo-aeo/` skill directory and excludes tests, `.git`, `.forge`, caches, and generated artifacts. CI can upload this as an artifact; publishing a GitHub Release should remain approval-gated.
+- **Rationale:** Claude Code skill installation is directory-based, and zip files are easy for public users to inspect and unpack into `~/.claude/skills/`. A deterministic archive also validates that the repo does not accidentally ship private test artifacts or Forge scratch files.
+- **Confidence:** HIGH
+- **Source:** Official docs + project constraints — https://code.claude.com/docs/en/skills; project prompt approval requirement for releases
+- **Checked:** 2026-05-05
+- **Alternatives rejected:** Do not publish npm/PyPI packages or auto-create releases during CI. Network-visible publishing must be explicitly confirmed, and package registries are not needed for Claude Code discovery.
 
 ## Confidence Summary
 
 | Item ID | Level | Source Type | URL/Reference |
 |---------|-------|-------------|---------------|
-| ITEM-stack-1 | HIGH | Official docs | https://code.claude.com/docs/en/skills; https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices |
-| ITEM-stack-2 | HIGH | Official docs | https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices |
-| ITEM-stack-3 | HIGH | Official docs | https://docs.python.org/3/library/csv.html |
-| ITEM-stack-4 | HIGH | Official docs | https://support.google.com/webmasters/answer/12919797; https://developers.google.com/search/blog/2020/02/data-export; https://www.screamingfrog.co.uk/seo-spider/user-guide/general/; https://www.screamingfrog.co.uk/seo-spider/user-guide/tabs/ |
-| ITEM-stack-5 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
-| ITEM-stack-6 | MEDIUM | Official docs/search | https://developer.chrome.com/docs/lighthouse/overview/; https://www.npmjs.com/package/lighthouse; https://github.com/GoogleChrome/lighthouse |
-| ITEM-stack-7 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
-| ITEM-stack-8 | HIGH | Official docs + project constraints | https://code.claude.com/docs/en/skills; prompt project constraints |
-| ITEM-stack-9 | MEDIUM | Official docs/search | https://docs.python.org/3/library/csv.html; https://devguide.python.org/versions/; https://www.python.org/downloads/release/python-3144/ |
-| ITEM-stack-10 | HIGH | Official docs | https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices |
+| ITEM-stack-1 | HIGH | Official docs | https://code.claude.com/docs/en/skills |
+| ITEM-stack-2 | HIGH | Official docs | https://code.claude.com/docs/en/plugins; https://code.claude.com/docs/en/plugin-marketplaces |
+| ITEM-stack-3 | MEDIUM | Official docs/search + codebase | https://devguide.python.org/versions/; https://nodejs.org/api/test.html; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs` |
+| ITEM-stack-4 | HIGH | Official docs + codebase | https://nodejs.org/api/test.html; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py`; `/Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs` |
+| ITEM-stack-5 | HIGH | Official docs | https://docs.astral.sh/ruff/configuration/; https://nodejs.org/api/test.html |
+| ITEM-stack-6 | MEDIUM | Official docs | https://packaging.python.org/en/latest/guides/writing-pyproject-toml/; https://docs.pytest.org/en/stable/reference/customize.html; https://docs.astral.sh/ruff/configuration/ |
+| ITEM-stack-7 | HIGH | Official docs + project constraints | https://code.claude.com/docs/en/skills; prompt project install target |
+| ITEM-stack-8 | HIGH | Official docs | https://docs.github.com/actions/guides/building-and-testing-python; https://github.com/actions/setup-python; https://github.com/actions/setup-node |
+| ITEM-stack-9 | HIGH | Official docs | https://docs.github.com/en/actions/reference/security/secure-use; https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuring-dependabot-version-updates; https://scorecard.dev/ |
+| ITEM-stack-10 | HIGH | Official docs | https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates; https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository |
+| ITEM-stack-11 | MEDIUM | Official/project docs | https://github.com/DavidAnson/markdownlint-cli2; https://github.com/koalaman/shellcheck; project prompt constraints |
+| ITEM-stack-12 | HIGH | Official docs + project constraints | https://code.claude.com/docs/en/skills; prompt release approval constraint |

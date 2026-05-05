@@ -2,53 +2,53 @@
   "verdict": "APPROVED",
   "blocking_issues": 0,
   "reviewed_files": [
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/aeo-llms-workflow.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/content-engine-draft.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/crawler-export-triage.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/eval-checklist.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/gsc-ga4-opportunity-analysis.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/repo-cleanup-audit.md",
-    "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-5-plan.md"
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/.base-ref",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/PROJECT.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/PLAN.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/research/SYNTHESIS.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/research/architecture.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/research/codex-analysis.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/research/pitfalls.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/research/prior-art.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/research/stack.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-5-plan.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-6-plan.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/claude-step-5.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/claude-step-6.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/final-claude-review.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/install.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/validate.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/README.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md"
   ],
   "diff_basis": "provided_list",
-  "plan_section": "Step 5: Add examples, eval scenarios, and end-to-end usage docs inside the skill",
+  "plan_section": "Step 5: Perform actual local installation and final public-readiness review",
   "dimensions": {
     "plan_alignment": {
       "score": "PASS",
-      "notes": "The change adds the planned six example/eval markdown files and a concise SKILL.md examples section. Coverage matches the required technical cleanup, CSV opportunity, crawler triage, AEO/llms, and content drafting scenarios."
+      "notes": "The staged Forge bookkeeping and Step 5 execution align with the master plan and step plan: validation ran before and after install, dry-run preceded mutation, the actual user-level install used the default target, package equality was verified, and network-visible GitHub actions were not performed."
     },
     "correctness_safety": {
       "score": "PASS",
-      "notes": "Examples consistently emphasize intake, approval gates, no default edits, no invented metrics, no AI/ranking guarantees, and review-required content drafts."
+      "notes": "Installer behavior matches the accepted backup-and-replace contract for the exact seo-aeo target. Safe verification confirmed the installed SKILL.md exists and the installed package matches the canonical source directory. Ignored caches/backups remain unstaged."
     },
     "code_quality": {
       "score": "PASS",
-      "notes": "Markdown scenarios are concise, consistently structured, and readable. SKILL.md remains route-based and not bloated."
+      "notes": "Step 5 changes are limited to Forge bookkeeping/research-plan normalization and obsolete prior-run artifact cleanup. No unnecessary product source or installer drift was introduced."
     },
     "completeness": {
       "score": "PASS",
-      "notes": "Each scenario example includes Input, Expected skill behavior, Artifacts, and Failure modes. The eval checklist includes required questions, approvals, evidence requirements, anti-hallucination checks, and expected artifacts."
+      "notes": "Acceptance criteria are satisfied: installed user-level skill exists, source and install match, validation passes after install, public-boundary hygiene was checked, and this review provides the Step 5 approval gate."
     },
     "patterns": {
       "score": "PASS",
-      "notes": "The examples use existing mode names, artifact paths under .seo-aeo/runs/<id>/, helper script names, workflow/reference/template links, and analysis-first conventions consistently."
+      "notes": "The workflow preserves the established architecture: .claude/skills/seo-aeo remains canonical, scripts are used for validation/install, Forge artifacts are bookkeeping only, and public GitHub actions remain separately approval-gated."
     },
     "integration": {
       "score": "PASS",
-      "notes": "References to workflows, templates, helper scripts, and output locations align with the existing skill documentation reviewed for context."
+      "notes": "The install target, README contract, install script default, validation script, and Step 5 plan all agree on ~/.claude/skills/seo-aeo and the source package path. Local validation and package diff checks passed during review."
     }
   },
-  "flags": [
-    {
-      "file": "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/content-engine-draft.md",
-      "line": 8,
-      "note": "The content example confirms draft approval and publishing gates, but could be even clearer by explicitly mentioning artifact-writing permission before saving brief/draft files."
-    },
-    {
-      "file": "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/gsc-ga4-opportunity-analysis.md",
-      "line": 8,
-      "note": "The CSV example asks about raw-value handling and profiling approval; adding explicit artifact permission language would mirror the global SKILL.md side-effect rules."
-    }
-  ]
+  "required_changes": [],
+  "flags": []
 }

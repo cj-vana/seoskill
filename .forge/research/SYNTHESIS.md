@@ -6,300 +6,235 @@
 - Overall confidence: HIGH
 
 ## Executive Summary
-This project should be built as a reusable Claude Code skill for repo-centered SEO/AEO strategy, technical SEO auditing, CSV-assisted opportunity analysis, and content brief generation. The proven implementation path is not a SaaS, dashboard, or generic content generator; it is a concise `SKILL.md` orchestrator backed by focused markdown workflows, reusable templates, and a very small set of deterministic helper scripts for file/CSV profiling.
 
-The recommended approach is a single skill under `.claude/skills/seo-aeo/` or `.claude/skills/seo-aeo-strategist/`, with mode arguments such as `audit`, `technical`, `strategy`, `content-gap`, and `brief`. Every run should start with discovery and provenance capture, then proceed through crawl/index eligibility, repository inventory, structured data, performance evidence, search/export analysis, AEO strategy, and only then content briefs. Outputs should be local Markdown/JSON/CSV artifacts, preferably under `.seo-aeo/runs/<session-or-timestamp>/`, with raw analytics exports handled carefully and never committed by default.
+This is a brownfield packaging and public-readiness project for an already implemented Claude Code skill, not a new SEO platform. The proven path is to keep `.claude/skills/seo-aeo/` as the canonical source, install that directory unchanged into the user-level Claude skills path, and add a thin, auditable repository layer around it: install/update/uninstall scripts, validation, tests, CI, docs, and community files. The skill should remain markdown-first and evidence-gated, with helper scripts treated as bundled utilities rather than a Python or npm product.
 
-The top risks are AI-slop content generation, hallucinated SEO claims, malformed CSV interpretation, sensitive analytics leakage, prompt injection from repo/CSV content, and contradictory indexability recommendations. Mitigation should be designed into the skill: evidence labels, privacy screening, prompt-injection warnings, schema-flexible CSV profiling, conservative tool permissions, field-first Core Web Vitals guidance, and people-first brief gates. Prior art strongly supports leveraging existing tools as evidence sources rather than rebuilding them: Screaming Frog/Sitebulb for audit coverage patterns, Lighthouse/Unlighthouse for optional lab evidence, Search Console exports/API/Bulk Export for demand evidence, Schema.org/Google rich result tools for validation, and Content Harmony/Frase-style brief structures without copying their generic content generation behavior.
+The recommended technical approach is a low-dependency stack: shell scripts for local installation, Python standard-library tests plus Node's built-in test runner for existing helper scripts, optional Ruff/ShellCheck/Markdown linting for public quality, and GitHub Actions with least-privilege read-only permissions. Public repository readiness should be structural, not cosmetic: README and docs must match runnable commands; CI must prove the package installs and validates; `.gitignore` and tests must prevent generated SEO/AEO artifacts, Forge state, raw analytics exports, caches, and private data from entering the public package.
+
+Top risks are safety regression, private SEO/analytics data disclosure, unsafe installer behavior, insecure public CI, and losing the current uncommitted CSV-profiler hardening fixes. Mitigate by preserving no broad `allowed-tools`, no dynamic shell injection, analysis-first behavior, explicit approval gates for external tools and repo edits, synthetic fixtures only, local secret/artifact review before publication, idempotent installer behavior with dry-run and `--force`, and explicit tests for CSV profiler behavior. Prior art supports this: official Claude docs define the skill layout and user path, public skill repos show install/docs/marketplace patterns, and GitHub community-health guidance provides the public repo checklist.
 
 ## Key Decisions (resolved by research)
 
-1. **Deliver as a Claude Code skill, not a standalone app.** The requested deliverable and official Claude Code skill conventions point to a project/personal skill package with `SKILL.md` and supporting files. Source refs: ITEM-stack-1, ITEM-architecture-1, ITEM-prior-art-1.
-2. **Use one orchestrator skill with modes, not many commands.** A single entrypoint keeps invocation simple and avoids slash-command sprawl while still supporting audit, technical, strategy, content-gap, and brief workflows. Source refs: ITEM-architecture-1, ITEM-stack-2.
-3. **Keep the core markdown-first.** The durable value is procedural guidance, checklists, rubrics, output contracts, and templates; scripts should only handle deterministic extraction/profiling. Source refs: ITEM-stack-2, ITEM-architecture-5, ITEM-architecture-6.
-4. **Start every workflow with manifest/provenance capture.** The skill must record framework, routes, data sources, CSV provenance, assumptions, target domain, date ranges, and filters before analysis. Source refs: ITEM-architecture-3, ITEM-pitfalls-3, ITEM-pitfalls-11, ITEM-prior-art-16.
-5. **Run eligibility before optimization and briefs.** Crawlability, indexability, canonical, robots, sitemap, schema, and page-experience checks should precede AEO/content opportunity work. Source refs: ITEM-architecture-4, ITEM-pitfalls-8, ITEM-prior-art-13.
-6. **Default to local artifacts, no database.** Reports, issues, opportunities, manifests, and briefs should be written as Markdown/JSON/CSV, not stored in SQLite/Postgres/vector DBs or a service. Source refs: ITEM-stack-8, ITEM-architecture-2.
-7. **Do not bundle a crawler or Lighthouse runtime in v1.** Accept outputs from existing tools and optionally guide the user to run them, but avoid heavyweight default dependencies and network/browser side effects. Source refs: ITEM-stack-5, ITEM-stack-6, ITEM-prior-art-4, ITEM-prior-art-5.
-8. **Treat content as brief-first, not publish-ready generation.** The skill should produce evidence-backed briefs, opportunity maps, and editorial checklists rather than mass AI articles. Source refs: ITEM-architecture-11, ITEM-pitfalls-1, ITEM-pitfalls-6, ITEM-prior-art-10, ITEM-prior-art-11.
-9. **Separate Schema.org validity from Google rich-result eligibility.** Reports should distinguish generic structured-data validity, Google-supported rich result eligibility, and visible-content parity. Source refs: ITEM-architecture-9, ITEM-pitfalls-7, ITEM-prior-art-15.
-10. **Treat AEO as search-foundation-plus, not a magic separate layer.** Google AI features guidance says normal Search foundations remain central; optional artifacts such as `llms.txt` should not be presented as ranking levers. Source refs: ITEM-architecture-4, ITEM-prior-art-12, ITEM-prior-art-13.
+1. Keep `.claude/skills/seo-aeo/` as the canonical skill source; do not move it into `src/`, PyPI, npm, or a duplicated plugin tree. Source refs: ITEM-stack-1, ITEM-architecture-1, ITEM-prior-art-1.
+2. Install as a user-level skill by copying/syncing `.claude/skills/seo-aeo/` to `~/.claude/skills/seo-aeo/`. Source refs: ITEM-stack-1, ITEM-stack-7, ITEM-architecture-2, ITEM-pitfalls-1.
+3. Preserve the skill's safety posture: no broad `allowed-tools`, no dynamic shell injection, no automatic crawls, no automatic repo edits, and no content output without evidence. Source refs: ITEM-pitfalls-2, ITEM-pitfalls-3, ITEM-pitfalls-12, ITEM-architecture-11.
+4. Use a reviewable local shell installer, not `curl | bash`, Homebrew, npm global installs, or Python package entry points for v1. Source refs: ITEM-stack-7, ITEM-pitfalls-9, ITEM-prior-art-8.
+5. Use standard-library Python `unittest` and Node `node:test` as baseline validation; avoid pytest/Jest/Vitest unless the test surface grows. Source refs: ITEM-stack-3, ITEM-stack-4, ITEM-pitfalls-8.
+6. Add a single validation command/script as the contract for local development, CI, and release readiness. Source refs: ITEM-architecture-4, ITEM-prior-art-6, ITEM-prior-art-12.
+7. Public CI should run on `push` and `pull_request`, use read-only `contents: read`, avoid secrets and self-hosted runners, and not run live SEO tools. Source refs: ITEM-stack-8, ITEM-stack-9, ITEM-architecture-5, ITEM-pitfalls-7, ITEM-pitfalls-12.
+8. Public fixtures must be synthetic only; generated `.seo-aeo` runs, raw GA4/GSC exports, crawler output, screenshots, caches, and Forge/backups should be excluded. Source refs: ITEM-architecture-6, ITEM-pitfalls-4, ITEM-pitfalls-5, ITEM-pitfalls-6.
+9. Add public repository docs and community files at root and under `.github/`; keep runtime skill guidance inside the skill directory and contributor guidance outside it. Source refs: ITEM-stack-10, ITEM-architecture-7, ITEM-architecture-8, ITEM-prior-art-10.
+10. Include and protect the current uncommitted CSV-profiler hardening fixes in the implementation plan and test suite. Source refs: ITEM-pitfalls-13, PROJECT.md constraints.
+11. Do not create a GitHub repo, push commits/tags, publish releases, or perform other network-visible actions without explicit maintainer confirmation. Source refs: ITEM-architecture-9, ITEM-stack-12, PROJECT.md constraints.
+12. Treat Claude Code plugin/marketplace support as optional distribution infrastructure; do not duplicate the skill for v1 unless the user explicitly wants marketplace distribution now. Source refs: ITEM-stack-2, ITEM-architecture-3, ITEM-architecture-10, ITEM-prior-art-2.
 
 ## Questions for User
 
-### Q-1: What should the first version optimize for: technical audit, content opportunity analysis, content briefs, or a complete end-to-end workflow?
+### Q-1: Should the canonical user-level install target be `~/.claude/skills/seo-aeo`, or should the installer support a custom `CLAUDE_SKILLS_DIR` target as first-class behavior?
 
-- **Category:** scope
-- **Why it matters:** The current project ambition includes all core areas, but the first implementation plan needs a manageable MVP sequence.
-- **Default recommendation:** Build an end-to-end but shallow v1: manifest, repo audit workflow, CSV profiler, technical report template, opportunity report template, and brief template; defer advanced integrations.
-- **Source refs:** ITEM-stack-1, ITEM-stack-2, ITEM-architecture-4, ITEM-pitfalls-12
+- **Category:** constraints
+- **Why it matters:** This determines installer defaults, validation output, docs, and how the actual local installation on this machine should be performed.
+- **Default recommendation:** Use `~/.claude/skills/seo-aeo` as the default, with `CLAUDE_SKILLS_DIR` supported for tests and advanced users.
+- **Source refs:** ITEM-stack-1, ITEM-stack-7, ITEM-architecture-2, ITEM-pitfalls-1, ITEM-prior-art-1
 - **Priority:** HIGH
 
-### Q-2: Which CSV/export sources must v1 support first?
-
-- **Category:** technical
-- **Why it matters:** GSC, GA4, Screaming Frog, Ahrefs, Semrush, and custom sheets have different schemas, limits, filters, and risks.
-- **Default recommendation:** Support Google Search Console and Screaming Frog-style exports first, plus a generic CSV profiling mode that preserves unknown columns and asks for confirmation.
-- **Source refs:** ITEM-stack-3, ITEM-stack-4, ITEM-pitfalls-3, ITEM-pitfalls-11, ITEM-prior-art-16, ITEM-prior-art-17
-- **Priority:** HIGH
-
-### Q-3: Should the skill ever edit the target website repository, or only produce analysis artifacts and implementation briefs?
+### Q-2: If an existing user-level `seo-aeo` skill is already installed, should install fail, back it up, or overwrite it with `--force`?
 
 - **Category:** risk
-- **Why it matters:** Automated edits to metadata, canonicals, schema, redirects, internal links, or content can be useful but can also create SEO regressions.
-- **Default recommendation:** v1 should be analysis-only by default; allow implementation patches only when the user explicitly asks after reviewing findings.
-- **Source refs:** ITEM-architecture-7, ITEM-pitfalls-8, ITEM-pitfalls-12
+- **Why it matters:** Overwrite behavior is the highest-impact installer safety decision and affects idempotency, rollback, and user trust.
+- **Default recommendation:** Fail by default, support `--force` with a timestamped backup of exactly the existing `seo-aeo` target, and provide `--dry-run`.
+- **Source refs:** ITEM-stack-7, ITEM-architecture-2, ITEM-pitfalls-1, ITEM-pitfalls-9, ITEM-prior-art-8
 - **Priority:** HIGH
 
-### Q-4: Where should generated artifacts live, and should they be git-tracked?
+### Q-3: Should this Forge run perform the actual user-level installation on this machine after scripts validate, or stop at a dry-run plus instructions?
 
 - **Category:** constraints
-- **Why it matters:** SEO reports and CSV summaries may contain private analytics, commercial strategy, query strings, or PII.
-- **Default recommendation:** Write sanitized artifacts to `.seo-aeo/runs/<session-or-timestamp>/`; never store raw exports there unless approved; recommend `.gitignore` for raw inputs and sensitive run artifacts.
-- **Source refs:** ITEM-architecture-2, ITEM-stack-8, ITEM-pitfalls-4
+- **Why it matters:** The project goal includes installing the skill locally, but the plan needs a clear gate before mutating `~/.claude/skills` if an existing install is present.
+- **Default recommendation:** Run validation and installer dry-run first; perform the real install only after confirming target state and backup/overwrite behavior.
+- **Source refs:** ITEM-stack-7, ITEM-architecture-2, ITEM-pitfalls-1, ITEM-pitfalls-9, PROJECT.md constraints
 - **Priority:** HIGH
 
-### Q-5: What are the primary business goals for eventools.io or the first target site?
-
-- **Category:** scope
-- **Why it matters:** Prioritization differs for event signups, qualified leads, local/event discovery, traffic growth, authority building, technical cleanup, or conversion optimization.
-- **Default recommendation:** Assume the goal is qualified organic growth that supports event discovery/signups, with technical cleanup prioritized before new content expansion.
-- **Source refs:** ITEM-architecture-3, ITEM-architecture-11, ITEM-pitfalls-6
-- **Priority:** HIGH
-
-### Q-6: Which markets, languages, and localization requirements matter first?
-
-- **Category:** constraints
-- **Why it matters:** Hreflang, localized URL structure, market-specific keyword exports, and content briefs require explicit locale assumptions.
-- **Default recommendation:** Default to one primary language/market and avoid hreflang recommendations unless the site has stable localized URL patterns.
-- **Source refs:** ITEM-pitfalls-9, ITEM-architecture-14
-- **Priority:** MEDIUM
-
-### Q-7: What AEO surface should the skill emphasize: Google AI features, ChatGPT/Perplexity-style discovery, general answer-readiness, or AI crawler policy?
-
-- **Category:** technical
-- **Why it matters:** AEO can mean many things, and official Google guidance warns against AI-only optimization claims.
-- **Default recommendation:** Emphasize general answer-readiness, crawlability, snippet eligibility, entity clarity, useful structured text, and optional AI crawler policy checks; do not promise AI Overview inclusion.
-- **Source refs:** ITEM-prior-art-13, ITEM-prior-art-14, ITEM-pitfalls-2, ITEM-pitfalls-6
-- **Priority:** HIGH
-
-### Q-8: Should `llms.txt` be included as a supported optional artifact?
+### Q-4: Should optional Claude Code plugin/marketplace metadata be added now, or deferred until after the public repository exists?
 
 - **Category:** prior-art
-- **Why it matters:** `llms.txt` may be useful for curated LLM-readable resources, but it is not an official ranking requirement.
-- **Default recommendation:** Include an optional `llms.txt` assessment/template in AEO guidance, clearly labeled as experimental/curation-oriented rather than a ranking lever.
-- **Source refs:** ITEM-prior-art-12, ITEM-prior-art-13
+- **Why it matters:** Plugin metadata can improve future public distribution but adds namespace/versioning decisions and validation complexity beyond direct user-level installation.
+- **Default recommendation:** Defer marketplace distribution for v1; document it as a future path. If metadata is added now, do not duplicate the skill and prefer commit-SHA versioning initially.
+- **Source refs:** ITEM-stack-2, ITEM-architecture-3, ITEM-architecture-10, ITEM-prior-art-2, ITEM-prior-art-3
+- **Priority:** MEDIUM
+
+### Q-5: Which license should the public repository use?
+
+- **Category:** constraints
+- **Why it matters:** Public visibility is not open-source permission; license choice must be settled before public sharing.
+- **Default recommendation:** Use MIT for simplicity unless the maintainer wants Apache-2.0 patent language.
+- **Source refs:** ITEM-pitfalls-10, ITEM-stack-10, ITEM-architecture-8, ITEM-prior-art-10
+- **Priority:** HIGH
+
+### Q-6: How much linting should CI require for v1: zero-dependency tests only, or tests plus Ruff, ShellCheck, and Markdown linting?
+
+- **Category:** technical
+- **Why it matters:** More checks improve public quality but add tool installation and potential contributor friction.
+- **Default recommendation:** Baseline CI should run standard-library Python tests, Node tests, validation, and installer dry-run. Add Ruff and ShellCheck if they can be installed/pinned cleanly; make Markdown/link checks non-blocking or separate if they require network access.
+- **Source refs:** ITEM-stack-4, ITEM-stack-5, ITEM-stack-8, ITEM-stack-11, ITEM-pitfalls-8
+- **Priority:** MEDIUM
+
+### Q-7: Should public CI be fully offline after checkout, or may it install linters/actions dependencies while still avoiding live SEO/network crawls?
+
+- **Category:** technical
+- **Why it matters:** This affects whether CI can use Ruff/markdownlint/ShellCheck and whether link checking is allowed.
+- **Default recommendation:** Keep installer/tests/live skill behavior offline and no-network; allow GitHub Actions to fetch official setup actions and pinned lint dependencies, but do not run live crawlers or external SEO tools.
+- **Source refs:** ITEM-stack-8, ITEM-stack-11, ITEM-pitfalls-7, ITEM-pitfalls-8, ITEM-pitfalls-12
+- **Priority:** MEDIUM
+
+### Q-8: What public examples should ship: only synthetic fixtures and invocation examples, or also sample datasets/workflow outputs?
+
+- **Category:** scope
+- **Why it matters:** Examples make the repo useful, but SEO/analytics samples can leak private data or encourage users to paste sensitive exports.
+- **Default recommendation:** Ship synthetic fixtures and redacted/minimal examples only; do not include real GA4, GSC, crawler, keyword, or customer exports.
+- **Source refs:** ITEM-architecture-6, ITEM-pitfalls-4, ITEM-pitfalls-11, ITEM-prior-art-12
+- **Priority:** HIGH
+
+### Q-9: Which CSV-profiler hardening behaviors must be locked with regression fixtures before public release?
+
+- **Category:** technical
+- **Why it matters:** The project explicitly requires preserving uncommitted GA4/GSC CSV-profiler fixes, and tests need to define the non-regression contract.
+- **Default recommendation:** Add or preserve fixtures for GA4 revenue/key-event fields, GSC dimension exports, malformed headers, duplicate columns, dates, mixed numeric formats, and safe sample-row handling.
+- **Source refs:** ITEM-pitfalls-4, ITEM-pitfalls-13, ITEM-prior-art-12, PROJECT.md constraints
+- **Priority:** HIGH
+
+### Q-10: Should shareable profiler output default to zero sample rows, or should the current sample-row behavior remain default with strong documentation warnings?
+
+- **Category:** risk
+- **Why it matters:** Sample rows improve local debugging but can expose raw queries, URLs, customer data, or revenue values in generated files.
+- **Default recommendation:** Keep local profiler behavior useful, but document `--max-sample-rows 0` for shareable output and ensure examples/issues never request raw sample rows.
+- **Source refs:** ITEM-pitfalls-4, ITEM-pitfalls-11, ITEM-architecture-6
+- **Priority:** MEDIUM
+
+### Q-11: Should release packaging create a deterministic zip artifact for the skill directory, or is script/manual install enough for v1?
+
+- **Category:** technical
+- **Why it matters:** A zip artifact improves inspectability and release hygiene but adds another packaging path to validate.
+- **Default recommendation:** Add a package script that builds `dist/seo-aeo-skill.zip` from exactly `.claude/skills/seo-aeo/`, but do not publish a GitHub Release without approval.
+- **Source refs:** ITEM-stack-12, ITEM-architecture-9, ITEM-prior-art-3
+- **Priority:** MEDIUM
+
+### Q-12: What repository name, owner/contact, security reporting path, and support channels should public docs use?
+
+- **Category:** ux
+- **Why it matters:** README, SECURITY, SUPPORT, issue templates, and optional plugin metadata need stable public-facing identifiers.
+- **Default recommendation:** Use placeholders where unavoidable during local preparation; require final maintainer confirmation before push/publication.
+- **Source refs:** ITEM-stack-10, ITEM-architecture-8, ITEM-architecture-9, ITEM-prior-art-10
+- **Priority:** HIGH
+
+### Q-13: Should the README position the skill as Claude Code-specific, or as Claude Code-first but Agent Skills-compatible where practical?
+
+- **Category:** prior-art
+- **Why it matters:** Positioning affects terminology, install instructions, and future compatibility with other coding agents.
+- **Default recommendation:** Position it as Claude Code-first because the install target and safety model are Claude Code-specific, while noting it follows the Agent Skills folder convention where practical.
+- **Source refs:** ITEM-prior-art-1, ITEM-prior-art-4, ITEM-stack-1
 - **Priority:** LOW
 
-### Q-9: What level of dependency friction is acceptable for helper scripts?
-
-- **Category:** technical
-- **Why it matters:** Research disagrees between a dependency-free stdlib script and a richer Python stack with pandas/DuckDB/Pydantic/Typer.
-- **Default recommendation:** Use Python 3.10+ standard library only for v1; document optional future upgrades for large exports or more formal schemas.
-- **Source refs:** ITEM-stack-3, ITEM-stack-9, codex-analysis, ITEM-architecture-6
-- **Priority:** HIGH
-
-### Q-10: Should optional external tools be integrated by recommendation only or with runnable helper workflows?
-
-- **Category:** prior-art
-- **Why it matters:** Lighthouse, Unlighthouse, Screaming Frog, SiteOne, LibreCrawl, and seofor.dev already solve parts of crawling and lab auditing, but bundling or installing them adds side effects.
-- **Default recommendation:** v1 should ingest/read their outputs and document when to use them; do not install or run them automatically.
-- **Source refs:** ITEM-stack-5, ITEM-stack-6, ITEM-prior-art-2, ITEM-prior-art-4, ITEM-prior-art-5, ITEM-prior-art-7, ITEM-prior-art-9
-- **Priority:** MEDIUM
-
-### Q-11: What should the final skill name and invocation be?
-
-- **Category:** ux
-- **Why it matters:** Research recommends both `seo-aeo` for short invocation and `seo-aeo-strategist` for descriptive packaging.
-- **Default recommendation:** Use `.claude/skills/seo-aeo/` for a concise `/seo-aeo` invocation; describe it as an SEO/AEO strategist in frontmatter and docs.
-- **Source refs:** ITEM-stack-1, ITEM-architecture-1
-- **Priority:** MEDIUM
-
-### Q-12: What report outputs should be generated by default?
-
-- **Category:** ux
-- **Why it matters:** Users may need executive Markdown, sortable CSV queues, implementation briefs, GitHub/Linear issues, or stakeholder summaries.
-- **Default recommendation:** Generate Markdown reports plus CSV issue/opportunity queues; defer GitHub/Linear issue creation until explicitly requested.
-- **Source refs:** ITEM-architecture-2, ITEM-architecture-8, ITEM-prior-art-2, ITEM-prior-art-3, codex-analysis
-- **Priority:** HIGH
-
-### Q-13: How strict should the content-generation boundary be?
+### Q-14: Should issue templates allow users to attach generated profiles/reports, or require synthetic/redacted reproductions only?
 
 - **Category:** risk
-- **Why it matters:** The project explicitly should not become a generic content generator, and scaled AI content is a critical pitfall.
-- **Default recommendation:** Generate briefs, outlines, QA rubrics, answer modules, and implementation notes; do not generate publish-ready articles unless the user makes a separate explicit request.
-- **Source refs:** ITEM-pitfalls-1, ITEM-pitfalls-6, ITEM-architecture-11, ITEM-prior-art-10, ITEM-prior-art-11
+- **Why it matters:** Public issue intake can accidentally collect private analytics, URLs, query terms, vulnerabilities, or customer data.
+- **Default recommendation:** Require synthetic or redacted reproductions; route security issues privately; warn users not to paste raw exports or generated run artifacts.
+- **Source refs:** ITEM-pitfalls-4, ITEM-pitfalls-11, ITEM-stack-10, ITEM-architecture-8
 - **Priority:** HIGH
 
-### Q-14: Should v1 include eval/example scenarios for validating the skill?
+### Q-15: Should public docs include explicit examples of approval-gated external tools, or keep external tool references minimal to avoid encouraging live crawls?
 
-- **Category:** technical
-- **Why it matters:** Skills are workflow artifacts; realistic scenarios help verify that Claude asks the right questions and avoids unsafe/generic recommendations.
-- **Default recommendation:** Include 3-5 markdown examples/evals: repo-only audit, GSC CSV profiling, Screaming Frog triage, technical issue prioritization, and content brief generation.
-- **Source refs:** ITEM-stack-10, ITEM-architecture-5
+- **Category:** ux
+- **Why it matters:** Users need to understand the skill's value and safety gates, but examples must not normalize unapproved live crawling or network calls.
+- **Default recommendation:** Document external tools as optional, approval-gated evidence sources with dry command examples; never run them in CI or install scripts.
+- **Source refs:** ITEM-pitfalls-2, ITEM-pitfalls-3, ITEM-pitfalls-12, ITEM-architecture-11
 - **Priority:** MEDIUM
-
-### Q-15: What privacy/redaction standard should be applied to analytics and query exports?
-
-- **Category:** risk
-- **Why it matters:** Search/analytics exports can contain emails, phone numbers, tokens, customer identifiers, query parameters, and commercially sensitive terms.
-- **Default recommendation:** Apply conservative redaction and summarize sensitive observations without reproducing raw values; ask before reading or copying large/private exports.
-- **Source refs:** ITEM-pitfalls-4, ITEM-pitfalls-5, ITEM-architecture-7
-- **Priority:** HIGH
 
 ## Technical Direction
 
 ### Stack
 
-- **Primary deliverable:** Claude Code project skill with required `SKILL.md` and supporting files. Default path should be `.claude/skills/seo-aeo/` unless the user prefers the longer `seo-aeo-strategist` name. Source refs: ITEM-stack-1, ITEM-architecture-1, ITEM-prior-art-1.
-- **Core format:** Markdown-first workflows, reference packs, templates, and examples. Keep `SKILL.md` concise and navigational, with progressive disclosure into `workflows/`, `reference/`, `templates/`, and `examples/`. Source refs: ITEM-stack-2, ITEM-architecture-5.
-- **Helper scripts:** Use Python 3.10+ standard library for v1. The highest-value initial script is `scripts/profile_csv.py` for dialect/header/export profiling and safe summaries. Consider repo-discovery scripts only if markdown-guided Claude Code inspection proves too inconsistent. Source refs: ITEM-stack-3, ITEM-stack-9, ITEM-architecture-6.
-- **Dependencies:** No mandatory npm, browser, pandas, DuckDB, database, or service dependencies in v1. Codex supplemental analysis recommended pandas/DuckDB/Pydantic/Typer/Rich for richer analysis, but the Claude research favors lower installation friction. Treat those as future optional enhancements, not the default stack. Source refs: ITEM-stack-3, ITEM-stack-6, ITEM-stack-8, codex-analysis.
-- **External evidence:** Support reading outputs from Search Console, Screaming Frog, Lighthouse, Unlighthouse, SiteOne, LibreCrawl, Ahrefs, Semrush, or custom CSVs when provided. Do not install or run external crawlers by default. Source refs: ITEM-stack-4, ITEM-stack-5, ITEM-stack-6, ITEM-prior-art-2 through ITEM-prior-art-9, ITEM-prior-art-16, ITEM-prior-art-17.
-- **Permissions:** Keep tool permissions conservative. Omit broad `allowed-tools` grants in v1 or restrict any preapproval to read-only/narrow script execution. Source refs: ITEM-stack-7, ITEM-architecture-7, ITEM-pitfalls-5.
+- **Runtime/package model:** Standalone Claude Code skill directory at `.claude/skills/seo-aeo/`, installed by filesystem copy/sync to `~/.claude/skills/seo-aeo/`. Do not package as PyPI/npm for v1. Source refs: ITEM-stack-1, ITEM-architecture-1.
+- **Installer:** macOS-friendly shell scripts under `scripts/`, preferably named clearly for user scope, e.g. `install-user-skill.sh`, `uninstall-user-skill.sh`, `validate-skill.sh`, and optionally `package-skill.sh` or `.py`. Scripts should support quoted paths, `--dry-run`, `--force`, exact-path backup, custom `CLAUDE_SKILLS_DIR`, and no network calls. Source refs: ITEM-stack-7, ITEM-pitfalls-9, ITEM-architecture-2.
+- **Tests:** Use `python3 -m unittest discover -s tests -p 'test_*.py'` and `node --test tests/*.mjs` as the default zero-package test stack. Existing CSV profiler and external tool tests should remain central. Source refs: ITEM-stack-3, ITEM-stack-4, ITEM-pitfalls-13.
+- **Lint/quality:** Add minimal `pyproject.toml` for Ruff configuration if Ruff is adopted; run `ruff check .` and `ruff format --check .`. Use `node --check` for JavaScript syntax. Add ShellCheck/Markdown linting only if the required tools are clearly documented and CI installation is acceptable. Source refs: ITEM-stack-5, ITEM-stack-6, ITEM-stack-11.
+- **CI:** GitHub Actions on push/PR, least-privilege `permissions: contents: read`, official setup actions, explicit Python/Node versions, no secrets, no `pull_request_target`, no self-hosted runners, no live SEO tools. Source refs: ITEM-stack-8, ITEM-stack-9, ITEM-architecture-5, ITEM-pitfalls-7.
+- **Docs:** Markdown-only public docs; no Docusaurus/MkDocs/VitePress for v1. Root README plus `docs/installation.md`, `docs/usage.md`, `docs/development.md`, security/privacy guidance, and community health files. Source refs: ITEM-stack-10, ITEM-stack-11, ITEM-architecture-7.
+- **Packaging:** Optional deterministic zip containing exactly the `seo-aeo/` skill directory, not tests, `.git`, `.forge`, caches, or generated artifacts. Publishing remains approval-gated. Source refs: ITEM-stack-12, ITEM-architecture-9.
+
+Supplemental Codex analysis agrees with the low-dependency approach: use Python standard library for CSV profiling unless real dataframe operations become necessary, avoid heavyweight crawlers/browser automation/paid SEO SDKs in the core path, and treat this as a local expert workflow layer rather than an SEO dashboard replacement.
 
 ### Architecture
 
-Recommended skill package:
+The repository should be structured around clean boundaries:
 
-```text
-.claude/skills/seo-aeo/
-├── SKILL.md
-├── workflows/
-│   ├── audit.md
-│   ├── technical-seo.md
-│   ├── aeo-strategy.md
-│   ├── content-gap.md
-│   └── content-brief.md
-├── reference/
-│   ├── data-sources.md
-│   ├── evidence-model.md
-│   ├── technical-checks.md
-│   ├── schema-guidance.md
-│   ├── cwv-guidance.md
-│   └── privacy-and-security.md
-├── templates/
-│   ├── manifest.md
-│   ├── seo-audit-report.md
-│   ├── technical-issue.csv.md
-│   ├── opportunity.csv.md
-│   └── content-brief.md
-├── scripts/
-│   └── profile_csv.py
-└── examples/
-    ├── repo-only-audit.md
-    ├── gsc-csv-analysis.md
-    ├── screaming-frog-triage.md
-    └── content-brief.md
-```
+- `.claude/skills/seo-aeo/`: canonical runtime skill source, including `SKILL.md`, `workflows/`, `reference/`, `templates/`, `examples/`, and helper `scripts/`. Source refs: ITEM-architecture-1.
+- `scripts/`: install, uninstall, update/sync, validation, and optional packaging scripts. Source refs: ITEM-architecture-2, ITEM-stack-7.
+- `tests/`: fixture-driven regression tests for CSV profiling, external tool planning behavior, repo inventory, install behavior, package boundaries, and no private/generated artifacts. Source refs: ITEM-architecture-4, ITEM-architecture-12.
+- `docs/`: contributor/maintainer/user docs that should not become runtime skill context. Source refs: ITEM-architecture-7.
+- `.github/`: CI, issue forms, PR template, and optional Dependabot for GitHub Actions. Source refs: ITEM-architecture-5, ITEM-architecture-8, ITEM-stack-9.
+- Root files: `README.md`, `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, `CHANGELOG.md`, `.gitignore`, and `pyproject.toml` only if tool config is added. Source refs: ITEM-architecture-7, ITEM-architecture-8, ITEM-stack-10.
 
-Recommended run artifact architecture:
-
-```text
-.seo-aeo/runs/<session-or-timestamp>/
-├── manifest.json
-├── inputs/
-├── normalized/
-├── evidence/
-├── reports/
-│   ├── seo-audit.md
-│   ├── technical-seo.md
-│   ├── aeo-strategy.md
-│   ├── issues.csv
-│   └── opportunities.csv
-├── briefs/
-└── logs/
-```
-
-Recommended data flow:
-
-1. Intake and manifest creation.
-2. Repo/framework/source inventory.
-3. Crawl/index eligibility and canonical/sitemap/robots checks.
-4. Metadata, headings, internal links, image, schema, and content extraction.
-5. Optional CSV/tool output profiling and normalization.
-6. Structured evidence model creation.
-7. Issue/opportunity scoring by severity, impact, confidence, and effort.
-8. Markdown reports and CSV queues.
-9. Evidence-gated content/AEO briefs.
-10. Optional implementation and verification only after user approval.
+The package data flow should remain explicit: local evidence first; CSV profiling before analytics interpretation; external tools and repo edits only after approval; recommendations cite observed evidence; generated content remains blocked unless sufficient evidence exists; install scripts copy the source skill to the user-level destination and verify only that exact target.
 
 ### Prior Art to Leverage
 
-- **Claude Code skills:** Use official skill conventions for packaging, invocation, supporting files, arguments, and optional tool preapproval. Source refs: ITEM-prior-art-1.
-- **Screaming Frog and Sitebulb:** Use their audit coverage and prioritization style as benchmarks; ingest exports when available rather than rebuilding a crawler. Source refs: ITEM-prior-art-2, ITEM-prior-art-3.
-- **Lighthouse and Unlighthouse:** Use as optional lab/performance evidence sources, especially for site-wide Lighthouse reporting, while keeping field CWV data separate. Source refs: ITEM-prior-art-4, ITEM-prior-art-5, ITEM-architecture-10.
-- **SiteOne, LibreCrawl, MCP-SEO, seofor.dev:** Borrow concepts such as developer-native audit flows, structured JSON/Markdown outputs, local/staging crawling, and AI-readable remediation; do not reuse code without license review. Source refs: ITEM-prior-art-6, ITEM-prior-art-7, ITEM-prior-art-8, ITEM-prior-art-9.
-- **Content Harmony and Frase:** Use repeatable brief structure, intent analysis, topical gaps, questions, internal links, and brand/editorial instructions; avoid generic AI article generation. Source refs: ITEM-prior-art-10, ITEM-prior-art-11.
-- **Google AI features guidance:** Ground AEO recommendations in crawlability, indexability, snippet eligibility, helpful content, structured visible text, and page experience. Source refs: ITEM-prior-art-13.
-- **AI crawler controls:** Audit robots/user-agent treatment for Google, OpenAI, Anthropic, and other bots, but ask the user’s policy preference before recommending changes. Source refs: ITEM-prior-art-14.
-- **Schema.org Validator and Google Rich Results Test:** Treat validation outputs as evidence and separate generic schema validity from Google rich-result eligibility. Source refs: ITEM-prior-art-15.
-- **Search Console and Ahrefs exports:** Support manual CSV ingestion first; add API/BigQuery workflows later if needed and credential-aware. Source refs: ITEM-prior-art-16, ITEM-prior-art-17.
+- **Official Claude Code Skills docs:** Use the documented `SKILL.md` directory structure, user skill path, invocation model, supporting files, and `${CLAUDE_SKILL_DIR}` conventions. Source refs: ITEM-prior-art-1.
+- **Official Claude plugin/marketplace docs:** Borrow validation and optional future distribution patterns, but keep direct user-level install primary. Source refs: ITEM-prior-art-2.
+- **Anthropic `anthropics/skills`:** Use simple public README, skill examples, and optional marketplace metadata patterns; avoid license ambiguity. Source refs: ITEM-prior-art-3.
+- **Agent Skills standard:** Keep `SKILL.md` portable and supporting files progressively disclosed; do not bloat `SKILL.md` with all docs. Source refs: ITEM-prior-art-4.
+- **Posit/Hugging Face skill repos:** Offer multiple install paths only if they map to real validated directories; validate advertised metadata. Source refs: ITEM-prior-art-5, ITEM-prior-art-6.
+- **skills-supply/package-manager discipline:** Borrow idempotent sync, explicit target, and tracked install discipline conceptually; do not require it as a dependency. Source refs: ITEM-prior-art-8.
+- **GitHub community health docs:** Add standard public repository files and structured issue/PR templates tailored to SEO data privacy and skill behavior. Source refs: ITEM-prior-art-10.
+- **GitHub setup actions:** Use official setup-python/setup-node and least-privilege CI. Source refs: ITEM-prior-art-11.
 
 ## Detailed Planning Implications
 
-1. **Scaffold first, then fill workflows.** The implementation plan should begin by creating `.claude/skills/seo-aeo/` with `SKILL.md`, `workflows/`, `reference/`, `templates/`, `scripts/`, and `examples/`.
-2. **Keep `SKILL.md` short and route-based.** It should define purpose, invocation examples, allowed modes, default phase order, evidence rules, privacy rules, and links to detailed workflow files. It should not contain all SEO knowledge.
-3. **Define a manifest contract before report templates.** The first reusable template should capture site/repo context, business goals, target domain, framework, data sources, CSV metadata, assumptions, and risk notes.
-4. **Create an evidence model before issue scoring.** Use fields such as `id`, `type`, `severity`, `url_or_route`, `file_refs`, `evidence`, `source_type`, `confidence`, `recommended_fix`, and `owner_phase`.
-5. **Implement CSV profiling as the only mandatory script.** `profile_csv.py` should use stdlib only, handle CSV/TSV dialect detection, BOM/newline safety, large fields, duplicate headers, row counts, sample columns, likely source classification, PII-pattern warnings, and JSON/Markdown output.
-6. **Do not parse raw analytics in Claude context.** The skill should ask to run the profiler or inspect a small sample/summary before analysis.
-7. **Workflow sequencing must be encoded explicitly.** The audit workflow must force eligibility and technical checks before content/AEO recommendations.
-8. **Make side effects opt-in.** Writing `.seo-aeo/` reports, copying input metadata, running scripts, running builds, installing tools, crawling live URLs, or editing target code should require clear user approval.
-9. **Use report templates that support triage.** Markdown reports should include executive summary, evidence table, priority queue, assumptions, gaps, and verification steps; CSV templates should be sortable by severity/impact/effort/confidence.
-10. **Include security guidance as a reference file.** Prompt injection and analytics privacy should be visible in the core skill instructions and expanded in `reference/privacy-and-security.md`.
-11. **Design briefs as implementation specs.** The brief template should require target audience, user need, evidence, existing/proposed URL, internal links, original value, schema candidates, trust signals, outline, QA checklist, and incomplete-data flags.
-12. **Add examples/evals for validation.** Use markdown scenarios to test skill activation, question-asking, CSV caution, technical prioritization, and anti-generic-content behavior.
-13. **Plan future extension points, not v1 complexity.** Leave room for optional `discover_site.py`, `extract_routes.py`, Pydantic schemas, pandas/DuckDB, Lighthouse wrappers, and GitHub issue creation, but avoid adding them until the base workflow is proven.
+1. **Start with an inventory and preservation step.** Identify intentional changes, especially `.claude/skills/seo-aeo/scripts/profile_csv.py` and `tests/test_profile_csv.py`, and avoid destructive cleanup. Source refs: ITEM-pitfalls-13.
+2. **Implement `.gitignore` and package boundary tests early.** Exclude `.seo-aeo/`, `.forge/` publication artifacts, `.forge.bak.*`, raw exports, screenshots, caches, temporary install backups, `dist/`, and local Claude settings. Then add/extend tests to assert forbidden artifacts are absent. Source refs: ITEM-architecture-6, ITEM-architecture-12, ITEM-pitfalls-4, ITEM-pitfalls-6.
+3. **Build installer before docs.** The README/docs should describe commands that exist and pass. Installer contract should include source path verification, destination path, `SKILL.md` verification, dry-run, exact backup behavior, force behavior, and post-install check. Source refs: ITEM-architecture-2, ITEM-pitfalls-9.
+4. **Create a single validation entrypoint.** `scripts/validate-skill.sh` should run structural checks, Python tests, Node tests, optional syntax/lint checks, package-boundary checks, and optional `claude plugin validate .` only when plugin metadata and the Claude CLI are available. Source refs: ITEM-architecture-4.
+5. **Keep CI aligned to local validation.** CI should call the same validation command or the same underlying commands in the same order. It should also run install dry-run or install into a temporary `CLAUDE_SKILLS_DIR` to prove user-level installation logic without mutating the runner home. Source refs: ITEM-stack-8, ITEM-architecture-5.
+6. **Preserve approval gates in both code and docs.** Add README/security text and PR checklist items that reject broad `allowed-tools`, dynamic shell injection, automatic external crawls, automatic repo edits, or invented SEO/AEO metrics. Source refs: ITEM-pitfalls-2, ITEM-pitfalls-3, ITEM-pitfalls-12, ITEM-architecture-11.
+7. **Document public data hygiene prominently.** README, SECURITY, SUPPORT, CONTRIBUTING, issue templates, and PR template should warn against raw GA4/GSC/crawler/keyword/customer data and require synthetic or redacted reproduction. Source refs: ITEM-pitfalls-4, ITEM-pitfalls-11.
+8. **Add docs in layers.** README quickstart first, then `docs/installation.md`, `docs/usage.md`, `docs/development.md`, and security/privacy docs. Avoid putting contributor workflow details inside `.claude/skills/seo-aeo/` unless the skill should use them at runtime. Source refs: ITEM-architecture-7.
+9. **Use public readiness as an allowlist.** When preparing commits, stage only skill source, tests, scripts, docs, CI, and community files; do not bulk-add local orchestration state. Source refs: ITEM-pitfalls-5, ITEM-pitfalls-6.
+10. **Gate network-visible actions.** The plan may prepare repo metadata, release notes, and package artifacts, but must ask before creating a GitHub repo, pushing, tagging, enabling GitHub features, or publishing releases. Source refs: ITEM-architecture-9, PROJECT.md constraints.
+11. **If plugin support is included, validate without duplication.** Add metadata only if requested, keep the skill as the single source, avoid explicit version fields until a release process exists, and validate paths. Source refs: ITEM-architecture-3, ITEM-architecture-10, ITEM-prior-art-2.
+12. **Lock CSV-profiler fixes with fixtures.** Ensure tests cover the hardening behaviors from fictional-project testing and that public fixtures are synthetic. Source refs: ITEM-pitfalls-13, ITEM-prior-art-12.
 
 ## Risk Register
 
 | Priority | Risk | Severity | Mitigation | Source refs |
 |----------|------|----------|------------|-------------|
-| 1 | Skill becomes a scaled AI content generator | CRITICAL | Brief-first defaults, human review gate, anti-scale rule, unique value requirement | ITEM-pitfalls-1, ITEM-pitfalls-6 |
-| 2 | Hallucinated or overclaimed SEO/AEO advice | CRITICAL | Evidence tiers, confidence labels, official-source grounding, no ranking guarantees | ITEM-pitfalls-2, ITEM-prior-art-13 |
-| 3 | CSV ambiguity corrupts strategy | CRITICAL | Mandatory profiling, provenance metadata, flexible column mapping, confirmation for unknown schemas | ITEM-pitfalls-3, ITEM-pitfalls-11, ITEM-stack-4 |
-| 4 | Analytics/Search Console data leakage | CRITICAL | Privacy screen, redaction, no raw exports in git, sanitized summaries, approval before reading sensitive files | ITEM-pitfalls-4 |
-| 5 | Prompt injection from repo files or CSV cells | CRITICAL | Treat repo/page/CSV content as data only, quote/summarize untrusted text, require approvals for commands | ITEM-pitfalls-5, ITEM-architecture-7 |
-| 6 | Contradictory indexability/canonical recommendations | CRITICAL | Separate robots/noindex/canonical/sitemap purposes; require rendered verification and signal alignment | ITEM-pitfalls-8, ITEM-architecture-14 |
-| 7 | Schema duplication or visible-content mismatch | MODERATE | Audit existing schema first, require visible parity, stable IDs, rich-result eligibility separation | ITEM-pitfalls-7, ITEM-architecture-9, ITEM-prior-art-15 |
-| 8 | Hreflang/canonical conflicts | MODERATE | Only recommend hreflang with stable localized patterns; audit reciprocal clusters and canonical alignment | ITEM-pitfalls-9 |
-| 9 | Generic Core Web Vitals advice | MODERATE | Field-first evidence, separate Lighthouse lab diagnostics, map fixes to LCP/INP/CLS and templates | ITEM-pitfalls-10, ITEM-architecture-10 |
-| 10 | One-shot audit with no execution path | MODERATE | Findings include owner action, files/routes, effort, verification, and optional implementation phase | ITEM-pitfalls-12, ITEM-architecture-8 |
+| 1 | Installing to wrong scope, missing `SKILL.md`, or shadowing another skill | CRITICAL | Copy exactly `.claude/skills/seo-aeo/` to `~/.claude/skills/seo-aeo/`; validate destination; warn about precedence; provide dry-run and post-install checks. | ITEM-pitfalls-1, ITEM-stack-1, ITEM-architecture-2 |
+| 2 | Broad tool preapproval, dynamic shell injection, or safety-gate regression | CRITICAL | Keep no broad `allowed-tools`; avoid dynamic shell context; document approval gates; add review/test checks for skill metadata. | ITEM-pitfalls-2, ITEM-pitfalls-3, ITEM-architecture-11 |
+| 3 | Publishing private GA4/GSC/crawler/customer SEO data | CRITICAL | Synthetic fixtures only; gitignore generated artifacts/raw exports; issue/PR warnings; document zero sample rows for shareable profiles; manual pre-public review. | ITEM-pitfalls-4, ITEM-pitfalls-11, ITEM-architecture-6 |
+| 4 | Sensitive data or local artifacts already in history before public release | CRITICAL | Run pre-public working tree/history scan; stage by allowlist; enable GitHub secret scanning/push protection after repo creation; do not rely on deletion after publish. | ITEM-pitfalls-5, ITEM-pitfalls-6 |
+| 5 | Unsafe public CI for fork PRs | CRITICAL | Use `pull_request`, read-only token, no secrets, no self-hosted runners, no `pull_request_target` with untrusted checkout, quote shell inputs. | ITEM-pitfalls-7, ITEM-stack-9, ITEM-architecture-5 |
+| 6 | Install scripts overwrite user data or normalize unsafe remote execution | CRITICAL | Local reviewable installer; fail by default; `--force` with exact backup; `--dry-run`; no mutation of Claude settings; no `curl | bash`. | ITEM-pitfalls-9, ITEM-stack-7 |
+| 7 | Optional SEO tools run without approval in CI/examples/install | CRITICAL | Tests should validate planner behavior only; external tool execution requires explicit `--execute`/approval; never run live crawls by default. | ITEM-pitfalls-12, ITEM-architecture-11 |
+| 8 | Losing uncommitted CSV-profiler hardening fixes | CRITICAL | Treat profiler/test changes as intentional; stage explicitly; add regression fixtures; run validation after cleanup; avoid destructive git commands. | ITEM-pitfalls-13 |
+| 9 | Flaky mixed Python/Node CI | MODERATE | Use explicit Python/Node versions; run exact local commands; avoid broad caches and large matrices until needed. | ITEM-pitfalls-8, ITEM-stack-4, ITEM-stack-8 |
+| 10 | Missing or ambiguous license blocks reuse | MODERATE | Add root `LICENSE`, reference it in README, avoid conflicting doc/template licenses. | ITEM-pitfalls-10, ITEM-prior-art-10 |
+| 11 | Community files invite disclosure of vulnerabilities/private data | MODERATE | Add SECURITY/SUPPORT/CONTRIBUTING and structured issue forms that require redaction or synthetic fixtures and route vulnerabilities privately. | ITEM-pitfalls-11, ITEM-stack-10 |
+| 12 | Repo-readiness theater: docs describe commands that do not work | MODERATE | Implement scripts/validation first; make README commands runnable; CI should exercise documented commands. | ITEM-architecture-4, codex-analysis |
 
 ## Conflicts & Tradeoffs
 
-1. **Skill name: concise vs descriptive.**
-   - Side A: Use `.claude/skills/seo-aeo-strategist/` for descriptive packaging. Refs: ITEM-stack-1.
-   - Side B: Use `.claude/skills/seo-aeo/` and `/seo-aeo` for concise invocation. Refs: ITEM-architecture-1.
-   - Resolution: Default to `.claude/skills/seo-aeo/` for UX; include “SEO/AEO strategist” in description/frontmatter.
-
-2. **Dependency-free v1 vs richer Python analytics stack.**
-   - Side A: Use Python stdlib only; avoid pandas/DuckDB/openpyxl by default. Refs: ITEM-stack-3, ITEM-stack-9.
-   - Side B: Codex supplemental analysis recommends pandas, DuckDB, Pydantic, Typer, Rich, BeautifulSoup, extruct, Jinja, and pytest.
-   - Resolution: Use stdlib-only v1 to minimize friction; treat richer stack as future optional enhancement for heavy exports or formal schemas.
-
-3. **Repo-local inspection vs bundled crawler/scripts.**
-   - Side A: Rely on Claude Code tools and avoid bundling a crawler initially. Refs: ITEM-stack-5, ITEM-stack-6.
-   - Side B: Architecture suggests multiple deterministic scripts for route, metadata, sitemap, robots, schema, and CSV extraction. Refs: ITEM-architecture-5, ITEM-architecture-6.
-   - Resolution: Start with markdown-guided repo inspection plus one CSV profiler; add deterministic extraction scripts only after the workflow exposes repeated misses.
-
-4. **No `allowed-tools` vs narrow tool preapproval.**
-   - Side A: Omit `allowed-tools` initially. Refs: ITEM-stack-7.
-   - Side B: Use conservative narrow preapproval for read/profile scripts if needed. Refs: ITEM-architecture-7.
-   - Resolution: Omit broad grants; if adding later, restrict to specific read-only/profile commands and document side effects.
-
-5. **Artifacts simple vs structured run tree.**
-   - Side A: Store outputs as simple local Markdown/CSV/JSON paths such as `seo-audit.md` or `.seo-skill/analysis.json`. Refs: ITEM-stack-8.
-   - Side B: Use `.seo-aeo/runs/<session>/` with manifest, inputs, normalized, evidence, reports, briefs, and logs. Refs: ITEM-architecture-2.
-   - Resolution: Use structured `.seo-aeo/runs/<session-or-timestamp>/` for reproducibility, while keeping generated files plain Markdown/JSON/CSV.
+1. **Standalone-only v1 vs plugin/marketplace readiness.** Stack research recommends standalone user-level installer for this Forge run and deferring plugin duplication (ITEM-stack-2). Architecture research says plugin metadata can be added without duplication if marketplace distribution is desired (ITEM-architecture-3, ITEM-architecture-10). Resolution: primary deliverable should be standalone install; ask whether optional plugin metadata belongs in v1.
+2. **Zero-dependency validation vs public polish linting.** Stack research recommends standard-library `unittest` and `node:test` for baseline validation (ITEM-stack-4), while also recommending Ruff, ShellCheck, and possible Markdown linting for quality (ITEM-stack-5, ITEM-stack-11). Resolution: tests/validation are mandatory; linting can be added if pinned and documented without making install heavy.
+3. **CI no hidden network behavior vs CI tool installation.** Pitfalls research warns against hidden network behavior and live SEO tools in CI/install/examples (ITEM-pitfalls-12), while stack/prior-art recommend GitHub Actions setup actions and optional linters (ITEM-stack-8, ITEM-prior-art-11). Resolution: prohibit live SEO/network crawls and installer network calls; allow CI dependency setup only for documented validation tools.
+4. **Helpful profiler sample rows vs privacy-safe shareable output.** Pitfalls research notes profiler `sample_rows` are useful locally but can leak private values (ITEM-pitfalls-4). Resolution: keep local utility but document `--max-sample-rows 0` and prohibit raw sample rows in public issues/examples.
+5. **Current GitHub Actions major versions differ across research.** Architecture mentions `actions/setup-python@v5` and `setup-node@v4` (ITEM-architecture-5), while stack/prior-art identify current `@v6` majors (ITEM-stack-8, ITEM-prior-art-11). Resolution: use current supported official major versions at implementation time, with Dependabot for GitHub Actions updates.
+6. **As complete as possible vs no network-visible actions.** Project scope asks for comprehensive public readiness, but constraints require confirmation before GitHub repo creation, push, or releases. Resolution: prepare all local files, docs, CI config, and release checklist; stop before network-visible actions and ask.
 
 ## Confidence Assessment
 
 | Dimension | Status | Confidence | Notes |
 |-----------|--------|------------|-------|
-| stack | complete | HIGH | Strong agreement on Claude Code skill, markdown-first design, no default crawler/database, stdlib CSV profiler. |
-| pitfalls | complete | HIGH | Clear critical risks: AI slop, hallucinated claims, CSV ambiguity, data leakage, prompt injection, indexability conflicts. |
-| architecture | complete | HIGH | Strong phase sequencing, artifact model, evidence model, schema/CWV separation, conservative permissions. |
-| prior-art | complete | HIGH | Broad coverage of official docs, commercial/open-source crawlers, content brief tools, AEO guidance, AI crawler controls, validators, exports. |
-| codex-analysis | complete | MEDIUM | Useful supplemental perspective, especially prior-art and richer Python stack; not treated as a review and not used to override lower-friction v1 recommendations. |
+| stack | complete | HIGH | Clear recommendation for standalone skill layout, shell installer, low-dependency tests, GitHub Actions, docs/community files, and optional zip packaging. Some lint/tooling choices remain user preference. |
+| pitfalls | complete | HIGH | Strong risk coverage for installer safety, skill permissions, private data, CI security, generated artifacts, licensing, community intake, external tools, and CSV-profiler fixes. |
+| architecture | complete | HIGH | Clear repository boundaries, install layer, validation contract, CI structure, docs/community layout, release gates, optional plugin metadata, and package-boundary tests. |
+| prior-art | complete | HIGH | Official Claude/GitHub docs and multiple public skill repos support the recommended approach; marketplace/plugin guidance is useful but optional. |
+| codex-analysis | complete | MEDIUM | Supplemental only. Broadly agrees with low-dependency local expert workflow positioning, but lacks ITEM IDs and is not used as a review. |
