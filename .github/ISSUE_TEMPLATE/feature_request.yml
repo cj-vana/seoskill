@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an improvement to seoskill
+title: "Feature: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep requests evidence-focused and safe. Do not attach private analytics/search exports, customer data, proprietary crawler exports, credentials, or generated `.seo-aeo/runs` artifacts.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow would this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should seoskill do differently?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Skill guidance
+        - CSV profiling
+        - Repo inventory
+        - Install/validation automation
+        - Documentation
+        - CI/repository maintenance
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Safety constraints
+      options:
+        - label: This request does not require hidden network calls, live crawls in CI, source edits without approval, or invented SEO/AEO metrics.
+          required: true
+        - label: This request does not promise rankings, traffic gains, AI Overview inclusion, or LLM citations.
+          required: true
