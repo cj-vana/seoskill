@@ -60,6 +60,33 @@ class ProfileCsvTests(unittest.TestCase):
         self.assertEqual(profile["missing_required_columns"], [])
         self.assertIn("expected columns missing for likely source", profile["warnings"])
 
+    def test_gsc_dimension_export_does_not_require_query_or_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "gsc-device.csv"
+            path.write_text("Device,Clicks,Impressions,CTR,Position\nmobile,10,100,10%,3\n")
+            profile = run_json(path)
+        self.assertEqual(profile["likely_source"]["source_type"], "gsc_csv")
+        self.assertEqual(profile["missing_required_columns"], [])
+
+    def test_ga4_total_revenue_is_known_metric(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ga4-revenue.csv"
+            path.write_text("Landing page + query string,Sessions,Total revenue\n/,10,99\n")
+            profile = run_json(path)
+        self.assertEqual(profile["likely_source"]["source_type"], "ga4_csv")
+        self.assertIn("total revenue", profile["detected_metrics"])
+        self.assertNotIn("total revenue", profile["unknown_columns"])
+
+    def test_ga4_acquisition_export_does_not_require_landing_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ga4-acquisition.csv"
+            path.write_text("Session source / medium,Sessions,Key events,Total revenue\ngoogle / organic,10,2,99\n")
+            profile = run_json(path)
+        self.assertEqual(profile["likely_source"]["source_type"], "ga4_csv")
+        self.assertEqual(profile["missing_required_columns"], [])
+        self.assertIn("key events", profile["detected_metrics"])
+        self.assertIn("total revenue", profile["detected_metrics"])
+
     def test_unknown_schema_warns(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "custom.csv"

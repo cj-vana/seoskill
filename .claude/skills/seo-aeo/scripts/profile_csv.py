@@ -13,7 +13,7 @@ SOURCE_RULES = [
     {
         "source_type": "gsc_csv",
         "label": "Google Search Console",
-        "required_any": [{"query"}, {"page"}],
+        "required_any": [{"query"}, {"page"}, {"date"}, {"country"}, {"device"}, {"search appearance"}],
         "signals": {"clicks", "impressions", "ctr", "position"},
         "metrics": {"clicks", "impressions", "ctr", "position"},
         "expected_columns": {"clicks", "impressions", "ctr", "position"},
@@ -22,14 +22,14 @@ SOURCE_RULES = [
     {
         "source_type": "ga4_csv",
         "label": "GA4",
-        "required_any": [{"landing page"}, {"landing page + query string"}, {"page path"}],
-        "signals": {"sessions", "engaged sessions", "total users", "views", "event count", "conversions"},
-        "metrics": {"sessions", "engaged sessions", "total users", "views", "event count", "conversions"},
+        "required_any": [{"landing page"}, {"landing page + query string"}, {"page path"}, {"session source / medium"}, {"source / medium"}, {"default channel group"}],
+        "signals": {"sessions", "engaged sessions", "total users", "views", "event count", "conversions", "key events", "engagement rate", "bounce rate", "average engagement time", "total revenue"},
+        "metrics": {"sessions", "engaged sessions", "total users", "views", "event count", "conversions", "key events", "engagement rate", "bounce rate", "average engagement time", "total revenue"},
         "expected_columns": {"sessions"},
         "known_headers": {
             "landing page", "landing page + query string", "page path", "session source / medium", "source / medium",
             "default channel group", "sessions", "engaged sessions", "total users", "views", "event count", "conversions",
-            "key events", "engagement rate", "bounce rate", "average engagement time",
+            "key events", "engagement rate", "bounce rate", "average engagement time", "total revenue",
         },
     },
     {
@@ -73,6 +73,10 @@ HEADER_ALIASES = {
     "landing page": "landing page",
     "landing page + query string": "landing page + query string",
     "page path and screen class": "page path",
+    "page path + query string": "page path",
+    "session default channel group": "default channel group",
+    "first user default channel group": "default channel group",
+    "first user source / medium": "source / medium",
     "address": "address",
     "status": "status code",
     "status codes": "status code",
@@ -90,7 +94,7 @@ HEADER_ALIASES = {
 
 COMMON_METRICS = {
     "clicks", "impressions", "ctr", "position", "sessions", "engaged sessions", "total users",
-    "views", "event count", "conversions", "status code", "word count", "crawl depth", "inlinks",
+    "views", "event count", "conversions", "key events", "engagement rate", "bounce rate", "average engagement time", "total revenue", "status code", "word count", "crawl depth", "inlinks",
     "volume", "search volume", "kd", "keyword difficulty", "traffic", "traffic %", "cpc", "previous position",
 }
 
