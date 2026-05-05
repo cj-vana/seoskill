@@ -16,7 +16,11 @@ Confirm target domain, market/language, priority surfaces, crawler policy prefer
 
 ## Outputs
 
-Produce `aeo-strategy.md`, `llms.txt` proposal or audit notes, crawler-policy recommendations, and opportunities for answer-ready sections.
+Produce `aeo-strategy.md`, `llms.txt` proposal or audit notes, crawler-policy recommendations, and opportunities for answer-ready sections. Use:
+- `templates/evidence.json.md` for AEO, crawler-policy, and llms evidence.
+- `templates/llms.txt.md` for `llms.txt` audits and proposals.
+- `templates/opportunity.csv.md` for answer-ready section opportunities.
+- `templates/seo-audit-report.md` for the AEO report section.
 
 ## Guardrails
 

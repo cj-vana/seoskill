@@ -20,12 +20,12 @@ Before drafting, collect or mark unknown:
 ## Outputs
 
 Generate one or more:
-- Content opportunity summary.
-- Content brief.
+- Content opportunity summary using `templates/opportunity.csv.md` fields.
+- Content brief using `templates/content-brief.md`.
 - Outline with question-form H2s where useful.
 - Quick answer blocks.
 - FAQ/comparison/table modules.
-- Full draft content when requested.
+- Full draft content using `templates/content-draft.md` when requested.
 - Publishing QA checklist.
 
 ## Quality gates

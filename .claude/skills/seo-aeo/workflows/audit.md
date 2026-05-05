@@ -32,7 +32,15 @@ Only after eligibility and technical issues are understood, identify keyword gap
 
 ## Outputs
 
-Produce Markdown reports and CSV queues under `.seo-aeo/runs/<id>/` after approval. Include evidence, assumptions, confidence, recommended fixes, verification steps, and implementation handoff items.
+Produce Markdown reports and CSV queues under `.seo-aeo/runs/<id>/` after approval. Use:
+- `templates/manifest.md` for run context and approvals.
+- `templates/evidence.json.md` for evidence records.
+- `templates/seo-audit-report.md` for the main report.
+- `templates/technical-issue.csv.md` for `reports/issues.csv`.
+- `templates/opportunity.csv.md` for `reports/opportunities.csv`.
+- `templates/implementation-handoff.md` only when the user asks for fixes.
+
+Include evidence, assumptions, confidence, recommended fixes, verification steps, and implementation handoff items.
 
 ## Stop conditions
 

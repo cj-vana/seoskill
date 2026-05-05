@@ -30,7 +30,13 @@ Record row count, headers, likely source, detected metrics, missing expected col
 
 ## Outputs
 
-Generate `opportunities.csv`, related evidence records, and Markdown analysis. Do not invent missing search volume, rank, or conversion metrics.
+Generate `opportunities.csv`, related evidence records, and Markdown analysis. Use:
+- `templates/evidence.json.md` for source-backed observations.
+- `templates/opportunity.csv.md` for `reports/opportunities.csv`.
+- `templates/content-brief.md` when an opportunity is approved for briefing.
+- `templates/content-draft.md` only when the user asks for draft content.
+
+Do not invent missing search volume, rank, or conversion metrics.
 
 ## Stop conditions
 

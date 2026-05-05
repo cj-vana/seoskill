@@ -17,7 +17,11 @@ Confirm target repo/path, domain or URL, market/language, whether rendered outpu
 
 ## Outputs
 
-Write a technical report and `issues.csv` with severity, impact, effort, confidence, affected URL/route/file, evidence, recommended action, and verification.
+Write a technical report and `issues.csv` with severity, impact, effort, confidence, affected URL/route/file, evidence, recommended action, and verification. Use:
+- `templates/evidence.json.md` for evidence records.
+- `templates/seo-audit-report.md` for the technical findings section.
+- `templates/technical-issue.csv.md` for `reports/issues.csv`.
+- `templates/implementation-handoff.md` if the user approves fixes.
 
 ## Implementation handoff
 

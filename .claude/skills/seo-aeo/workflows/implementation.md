@@ -29,7 +29,7 @@ Run relevant tests, builds, static checks, route checks, schema validation comma
 
 ## Outputs
 
-Summarize changed files, verification, remaining risk, and any follow-up findings.
+Use `templates/implementation-handoff.md` before editing. After implementation, summarize changed files, verification, remaining risk, and any follow-up findings.
 
 ## Stop conditions
 
