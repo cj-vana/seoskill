@@ -1,0 +1,3 @@
+Address,Status Code,Indexability,Title 1,Meta Description 1,H1-1,Word Count,Inlinks
+https://example.com/,200,Indexable,Home,Find events,Find events,640,20
+https://example.com/old,301,Non-Indexable,Old,,Old page,120,3

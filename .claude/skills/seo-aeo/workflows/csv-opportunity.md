@@ -8,6 +8,14 @@ Ask for export source, date range, filters, property/view, market/language, and 
 
 ## Profile before analysis
 
+After user approval, profile each file before interpreting it:
+
+```bash
+python3 .claude/skills/seo-aeo/scripts/profile_csv.py path/to/export.csv --json
+```
+
+Use `--markdown` for human-readable summaries or `--output .seo-aeo/runs/<id>/evidence/<source-id>.json` after artifact writing is approved.
+
 Classify each file before interpreting it. Supported families:
 - Google Search Console queries/pages/devices/countries.
 - GA4 landing page or acquisition exports.

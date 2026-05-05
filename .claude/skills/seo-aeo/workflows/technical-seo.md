@@ -6,6 +6,16 @@ Use this for cleanup-first technical SEO audits.
 
 Confirm target repo/path, domain or URL, market/language, whether rendered output is available, and whether artifacts may be written.
 
+## Helper inventory
+
+After user approval, generate a deterministic repo inventory before manual interpretation:
+
+```bash
+python3 .claude/skills/seo-aeo/scripts/repo_inventory.py . --json
+```
+
+Use `--markdown` for a readable inventory or `--output .seo-aeo/runs/<id>/evidence/repo-inventory.json` after artifact writing is approved.
+
 ## Checks
 
 1. Crawl and index eligibility: robots.txt, noindex, canonical tags, sitemap presence, redirects, status codes, blocked assets, and renderability.
@@ -29,4 +39,4 @@ If the user asks to fix issues, switch to `implementation.md` and create a scope
 
 ## Stop conditions
 
-Pause before live crawls, dependency installs, destructive route/redirect changes, or source edits.
+Pause before live crawls, dependency installs, destructive route/redirect changes, or source edits. For optional lab/link tools, use `.claude/skills/seo-aeo/scripts/external_tools.mjs list` and `.claude/skills/seo-aeo/scripts/external_tools.mjs plan --tool <name> --url <url>` before any `run --execute` command.

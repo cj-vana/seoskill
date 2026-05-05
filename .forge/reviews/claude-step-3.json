@@ -1,0 +1,60 @@
+{
+  "verdict": "APPROVED",
+  "blocking_issues": 0,
+  "reviewed_files": [
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/external_tools.mjs",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/repo_inventory.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/csv-opportunity.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/technical-seo.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-3-plan.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/fixtures/ahrefs_keywords.csv",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/fixtures/ga4_pages.csv",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/fixtures/gsc_queries.csv",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/fixtures/screaming_frog_internal.csv",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/fixtures/semrush_positions.csv",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py"
+  ],
+  "diff_basis": "provided_list",
+  "plan_section": "Step 3: Implement deterministic helper automation and tests",
+  "dimensions": {
+    "plan_alignment": {
+      "score": "PASS",
+      "notes": "The change implements the planned Python and Node helper scripts, fixtures, tests, and workflow updates for deterministic CSV profiling, repo inventory, and plan-by-default external tooling."
+    },
+    "correctness_safety": {
+      "score": "FLAG",
+      "notes": "The helpers preserve the intended safety boundaries: stdlib-only Python, Node built-ins, stdout/default planning behavior, nonzero errors for missing inputs, and external execution gated by --execute. Minor classifier refinement remains for some valid export subtypes."
+    },
+    "code_quality": {
+      "score": "PASS",
+      "notes": "Code is readable, modular, and keeps parsing/classification/planning concerns separated without unnecessary dependencies."
+    },
+    "completeness": {
+      "score": "FLAG",
+      "notes": "Step acceptance criteria and reported verification are satisfied. Additional subtype coverage for GSC device/country and GA4 acquisition exports would better match the workflow's supported-source wording."
+    },
+    "patterns": {
+      "score": "PASS",
+      "notes": "The implementation follows the analysis-first, evidence-gated, no-target-dependency-mutation patterns established in prior steps."
+    },
+    "integration": {
+      "score": "PASS",
+      "notes": "Imports/exports are suitable for tests, workflow command examples point to real scripts, and helper output fields align with the evidence and queue templates."
+    }
+  },
+  "flags": [
+    {
+      "file": "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py",
+      "line": 15,
+      "note": "GSC country/device exports are listed as supported in the workflow, but the GSC required groups only include query/page; valid country/device exports may be warned as missing required columns."
+    },
+    {
+      "file": "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py",
+      "line": 24,
+      "note": "GA4 acquisition exports are listed as supported in the workflow, but the GA4 required groups are landing-page oriented; consider subtype-aware required groups in a future refinement."
+    }
+  ]
+}
