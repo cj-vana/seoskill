@@ -1,0 +1,52 @@
+{
+  "verdict": "APPROVED",
+  "blocking_issues": 0,
+  "reviewed_files": [
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/PLAN.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-4-plan.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/aeo-and-llms.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/content-quality.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/cwv-guidance.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/data-sources.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/evidence-model.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/external-tools.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/privacy-and-security.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/schema-guidance.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/reference/technical-checks.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/aeo-llms.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/audit.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/content-engine.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/csv-opportunity.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/implementation.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/workflows/technical-seo.md"
+  ],
+  "diff_basis": "provided_list",
+  "plan_section": "Step 4: Expand technical SEO, AEO, and external-tool reference guidance",
+  "dimensions": {
+    "plan_alignment": {
+      "score": "PASS",
+      "notes": "The nine required reference files exist, include the required procedural sections, and the workflow files now point to relevant reference guidance."
+    },
+    "correctness_safety": {
+      "score": "PASS",
+      "notes": "Guidance preserves approval gates, avoids ranking/AI/rich-result guarantees, treats missing metrics as unknown, and explicitly handles untrusted repo, CSV, page, log, and report content."
+    },
+    "code_quality": {
+      "score": "PASS",
+      "notes": "The reference docs are concise, readable, consistently structured, and avoid unnecessary complexity."
+    },
+    "completeness": {
+      "score": "PASS",
+      "notes": "The reworked files cover supported data sources, evidence tiers, cleanup-first technical checks, schema, CWV, AEO/llms.txt, external tools, privacy/security, and content quality gates."
+    },
+    "patterns": {
+      "score": "PASS",
+      "notes": "The changes follow the established skill-doc pattern: route-oriented workflows, reference-driven interpretation, evidence-first analysis, and explicit stop conditions."
+    },
+    "integration": {
+      "score": "PASS",
+      "notes": "Workflow references use the expected relative skill paths and align with existing helper/script and template contracts."
+    }
+  },
+  "flags": []
+}

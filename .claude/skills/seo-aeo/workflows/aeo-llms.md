@@ -6,6 +6,10 @@ Use this for answer-engine readiness, Google AI features, ChatGPT/Perplexity-sty
 
 Confirm target domain, market/language, priority surfaces, crawler policy preference, available analytics/referral evidence, and artifact permission.
 
+## Reference guidance
+
+Use `reference/aeo-and-llms.md`, `reference/technical-checks.md`, `reference/schema-guidance.md`, `reference/evidence-model.md`, and `reference/privacy-and-security.md` when interpreting AEO and crawler-policy findings.
+
 ## Checks
 
 1. Search foundation: crawlability, indexability, canonical consistency, useful visible text, and structured page hierarchy.

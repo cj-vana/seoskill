@@ -14,6 +14,10 @@ Create or propose `.seo-aeo/runs/<id>/manifest.json` with repo, domain, market, 
 
 Inspect framework markers, routes, pages, metadata, robots, sitemap, redirects, schema, content sources, package scripts, and existing SEO tooling. Prefer deterministic helper summaries when available.
 
+## Reference guidance
+
+Use `reference/evidence-model.md`, `reference/technical-checks.md`, `reference/data-sources.md`, `reference/aeo-and-llms.md`, `reference/privacy-and-security.md`, and `reference/content-quality.md` to interpret findings.
+
 ## Technical cleanup first
 
 Run the technical workflow before growth recommendations. Prioritize crawlability, indexability, canonical consistency, sitemap/robots alignment, redirects, metadata, schema, internal links, media, and Core Web Vitals evidence.

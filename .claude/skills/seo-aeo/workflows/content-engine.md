@@ -6,6 +6,10 @@ Use this for opportunity-to-brief, outline, answer module, and full draft genera
 
 Confirm target audience, market/language, brand voice, approved opportunity, source evidence, page type, desired output, and whether the user wants a brief, draft, or both.
 
+## Reference guidance
+
+Use `reference/content-quality.md`, `reference/data-sources.md`, `reference/evidence-model.md`, `reference/aeo-and-llms.md`, and `reference/privacy-and-security.md` before briefing or drafting.
+
 ## Evidence gate
 
 Before drafting, collect or mark unknown:

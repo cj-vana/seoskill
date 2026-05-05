@@ -16,6 +16,10 @@ python3 .claude/skills/seo-aeo/scripts/repo_inventory.py . --json
 
 Use `--markdown` for a readable inventory or `--output .seo-aeo/runs/<id>/evidence/repo-inventory.json` after artifact writing is approved.
 
+## Reference guidance
+
+Use `reference/technical-checks.md`, `reference/schema-guidance.md`, `reference/cwv-guidance.md`, `reference/external-tools.md`, `reference/evidence-model.md`, and `reference/privacy-and-security.md` when interpreting technical findings.
+
 ## Checks
 
 1. Crawl and index eligibility: robots.txt, noindex, canonical tags, sitemap presence, redirects, status codes, blocked assets, and renderability.

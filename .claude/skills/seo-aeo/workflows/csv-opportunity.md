@@ -26,9 +26,13 @@ Classify each file before interpreting it. Supported families:
 
 Record row count, headers, likely source, detected metrics, missing expected columns, unknown columns, sample values, and confidence.
 
+## Reference guidance
+
+Use `reference/data-sources.md`, `reference/evidence-model.md`, `reference/privacy-and-security.md`, and `reference/content-quality.md` when interpreting exports and converting them into opportunities.
+
 ## Analysis patterns
 
-- High impressions with low CTR.
+- High impressions with low CTR, using `reference/data-sources.md` to separate snippet mismatch, rank-position effects, SERP/AI-answer displacement, brand behavior, and intent mismatch.
 - Ranking positions with weak clicks.
 - Query/page mismatch.
 - Cannibalization candidates.

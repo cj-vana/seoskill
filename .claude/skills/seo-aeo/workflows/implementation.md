@@ -6,6 +6,10 @@ Use this only after the user has reviewed findings and explicitly asks for fixes
 
 Confirm the selected findings, target files/routes, acceptable risk, verification commands, and whether changes should be committed or left unstaged.
 
+## Reference guidance
+
+Use `reference/evidence-model.md`, `reference/technical-checks.md`, `reference/schema-guidance.md`, `reference/cwv-guidance.md`, `reference/aeo-and-llms.md`, and `reference/privacy-and-security.md` to keep fixes scoped to approved evidence.
+
 ## Patch plan
 
 Before editing, create a scoped plan that includes:
