@@ -1,0 +1,37 @@
+# CSV Opportunity Workflow
+
+Use this for Search Console, GA4, crawler, Ahrefs, Semrush, and generic CSV exports.
+
+## Intake
+
+Ask for export source, date range, filters, property/view, market/language, and whether raw values may appear in local artifacts. Default local behavior is no redaction, with commit/share warnings.
+
+## Profile before analysis
+
+Classify each file before interpreting it. Supported families:
+- Google Search Console queries/pages/devices/countries.
+- GA4 landing page or acquisition exports.
+- Screaming Frog/Sitebulb-style internal crawl exports.
+- Ahrefs keyword/page/backlink-style exports.
+- Semrush position/keyword/page exports.
+- Generic/custom CSVs.
+
+Record row count, headers, likely source, detected metrics, missing expected columns, unknown columns, sample values, and confidence.
+
+## Analysis patterns
+
+- High impressions with low CTR.
+- Ranking positions with weak clicks.
+- Query/page mismatch.
+- Cannibalization candidates.
+- Pages with traffic but technical blockers.
+- Crawled pages with missing metadata/schema.
+- Keyword gaps suitable for briefs or full drafts.
+
+## Outputs
+
+Generate `opportunities.csv`, related evidence records, and Markdown analysis. Do not invent missing search volume, rank, or conversion metrics.
+
+## Stop conditions
+
+Pause if column meaning is ambiguous, date ranges are unknown, exports appear filtered in incompatible ways, or the user asks to upload data to third-party services.
