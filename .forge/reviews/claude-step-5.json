@@ -1,0 +1,54 @@
+{
+  "verdict": "APPROVED",
+  "blocking_issues": 0,
+  "reviewed_files": [
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/aeo-llms-workflow.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/content-engine-draft.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/crawler-export-triage.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/eval-checklist.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/gsc-ga4-opportunity-analysis.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/repo-cleanup-audit.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-5-plan.md"
+  ],
+  "diff_basis": "provided_list",
+  "plan_section": "Step 5: Add examples, eval scenarios, and end-to-end usage docs inside the skill",
+  "dimensions": {
+    "plan_alignment": {
+      "score": "PASS",
+      "notes": "The change adds the planned six example/eval markdown files and a concise SKILL.md examples section. Coverage matches the required technical cleanup, CSV opportunity, crawler triage, AEO/llms, and content drafting scenarios."
+    },
+    "correctness_safety": {
+      "score": "PASS",
+      "notes": "Examples consistently emphasize intake, approval gates, no default edits, no invented metrics, no AI/ranking guarantees, and review-required content drafts."
+    },
+    "code_quality": {
+      "score": "PASS",
+      "notes": "Markdown scenarios are concise, consistently structured, and readable. SKILL.md remains route-based and not bloated."
+    },
+    "completeness": {
+      "score": "PASS",
+      "notes": "Each scenario example includes Input, Expected skill behavior, Artifacts, and Failure modes. The eval checklist includes required questions, approvals, evidence requirements, anti-hallucination checks, and expected artifacts."
+    },
+    "patterns": {
+      "score": "PASS",
+      "notes": "The examples use existing mode names, artifact paths under .seo-aeo/runs/<id>/, helper script names, workflow/reference/template links, and analysis-first conventions consistently."
+    },
+    "integration": {
+      "score": "PASS",
+      "notes": "References to workflows, templates, helper scripts, and output locations align with the existing skill documentation reviewed for context."
+    }
+  },
+  "flags": [
+    {
+      "file": "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/content-engine-draft.md",
+      "line": 8,
+      "note": "The content example confirms draft approval and publishing gates, but could be even clearer by explicitly mentioning artifact-writing permission before saving brief/draft files."
+    },
+    {
+      "file": "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/examples/gsc-ga4-opportunity-analysis.md",
+      "line": 8,
+      "note": "The CSV example asks about raw-value handling and profiling approval; adding explicit artifact permission language would mirror the global SKILL.md side-effect rules."
+    }
+  ]
+}

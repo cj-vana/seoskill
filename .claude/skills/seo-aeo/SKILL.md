@@ -85,3 +85,12 @@ Never invent metrics, rankings, competitors, traffic, crawl results, or AI citat
 - `workflows/aeo-llms.md` — AEO, AI crawler policy, and `llms.txt`.
 - `workflows/content-engine.md` — briefs and draft generation.
 - `workflows/implementation.md` — user-approved fixes.
+
+## Examples and evals
+
+- `examples/repo-cleanup-audit.md` — repo-only audit behavior.
+- `examples/gsc-ga4-opportunity-analysis.md` — CSV profiling and opportunity behavior.
+- `examples/crawler-export-triage.md` — crawler export cleanup queue behavior.
+- `examples/aeo-llms-workflow.md` — AEO and `llms.txt` behavior.
+- `examples/content-engine-draft.md` — approved opportunity to brief/draft behavior.
+- `examples/eval-checklist.md` — pass/fail safety and quality checks.
