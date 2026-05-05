@@ -1,0 +1,77 @@
+{
+  "verdict": "APPROVED",
+  "blocking_issues": 0,
+  "flags": [],
+  "reviewed_files": [
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/PROJECT.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/PLAN.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/steps/step-5-plan.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/claude-step-1.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/claude-step-2.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/claude-step-3.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/claude-step-4.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/.forge/reviews/claude-step-5.json",
+    "/Users/cjvana/Documents/GitHub/seoskill/README.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/CONTRIBUTING.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/SECURITY.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/SUPPORT.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/CODE_OF_CONDUCT.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/LICENSE",
+    "/Users/cjvana/Documents/GitHub/seoskill/.gitignore",
+    "/Users/cjvana/Documents/GitHub/seoskill/.github/workflows/ci.yml",
+    "/Users/cjvana/Documents/GitHub/seoskill/.github/dependabot.yml",
+    "/Users/cjvana/Documents/GitHub/seoskill/.github/PULL_REQUEST_TEMPLATE.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.github/ISSUE_TEMPLATE/bug_report.yml",
+    "/Users/cjvana/Documents/GitHub/seoskill/.github/ISSUE_TEMPLATE/feature_request.yml",
+    "/Users/cjvana/Documents/GitHub/seoskill/.github/ISSUE_TEMPLATE/config.yml",
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/install.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/uninstall.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/scripts/validate.sh",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/SKILL.md",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/profile_csv.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/repo_inventory.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo/scripts/external_tools.mjs",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_profile_csv.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_repo_inventory.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_install_scripts.py",
+    "/Users/cjvana/Documents/GitHub/seoskill/tests/test_external_tools.mjs"
+  ],
+  "diff_basis": "provided_list",
+  "plan_section": "Final project review",
+  "dimensions": {
+    "plan_alignment": {
+      "score": "PASS",
+      "notes": "The completed project aligns with the Forge project goal and master plan: CSV profiler hardening is included, install/validate/uninstall automation exists, public repository documentation and templates are present, CI is configured, the user-level skill was installed, and network-visible GitHub actions were not performed."
+    },
+    "correctness_safety": {
+      "score": "PASS",
+      "notes": "The skill safety model remains preserved: analysis-first behavior, approval gates for artifacts/tools/edits/publishing, evidence-gated output, and no invented SEO/AEO metrics. Installer and uninstaller are scoped to the exact seo-aeo target and use dry-run plus backup-and-replace behavior."
+    },
+    "code_quality": {
+      "score": "PASS",
+      "notes": "Shell scripts, tests, CI configuration, public docs, and helper code are readable, maintainable, and consistent with the repository structure. Validation centralization through scripts/validate.sh is appropriate."
+    },
+    "completeness": {
+      "score": "PASS",
+      "notes": "Acceptance criteria across Steps 1-5 are satisfied. Final validation passed, installed package equality with /Users/cjvana/.claude/skills/seo-aeo was verified, and git status shows no uncommitted tracked changes."
+    },
+    "patterns": {
+      "score": "PASS",
+      "notes": "/Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo remains the canonical skill source. README, scripts, CI, tests, and plan artifacts agree on install target and validation workflow."
+    },
+    "integration": {
+      "score": "PASS",
+      "notes": "CI uses least-privilege contents: read permissions, avoids pull_request_target and live SEO execution, calls the canonical validation path, and exercises dry-run/temp installer behavior. Public docs and templates consistently warn against secrets/private analytics exports."
+    }
+  },
+  "verification": {
+    "validation": "PASS: /Users/cjvana/Documents/GitHub/seoskill/scripts/validate.sh completed with 18 Python tests OK, 6 Node tests OK, and helper smoke checks OK.",
+    "install_integrity": "PASS: /Users/cjvana/.claude/skills/seo-aeo/SKILL.md exists and diff -qr against /Users/cjvana/Documents/GitHub/seoskill/.claude/skills/seo-aeo returned no differences.",
+    "working_tree": "PASS: git status --short --ignored shows only ignored /Users/cjvana/Documents/GitHub/seoskill/.forge.bak.1778009124/, /Users/cjvana/Documents/GitHub/seoskill/.pytest_cache/, and /Users/cjvana/Documents/GitHub/seoskill/tests/__pycache__/."
+  },
+  "final_notes": [
+    "No blocking issues remain.",
+    "No public GitHub repository creation, push, tag, release, marketplace metadata, or other network-visible publishing action was detected or required.",
+    "Repository is public-ready subject to separate user approval for any future network-visible GitHub actions."
+  ]
+}
